@@ -3,7 +3,7 @@
 # Le schéma n'est PAS monté ici : il est appliqué par `php artisan migrate` (backend), qui fait foi.
 services:
   postgres:
-    image: postgres:16
+    image: postgres:19
     environment:
       POSTGRES_USER: app
       POSTGRES_PASSWORD: app_dev_only
