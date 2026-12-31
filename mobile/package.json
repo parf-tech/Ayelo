@@ -16,7 +16,8 @@
     "tokens:test": "node --test ../design/tokens.test.mjs",
     "check:env": "node scripts/check-env.js",
     "eas-build-pre-install": "node scripts/check-env.js",
-    "api:types": "npx --yes openapi-typescript@7.13.0 ../docs/openapi.json -o src/api/openapi.d.ts"
+    "api:types": "npx --yes openapi-typescript@7.13.0 ../docs/openapi.json -o src/api/openapi.d.ts",
+    "audit:gate": "node scripts/auditGate.js"
   },
   "dependencies": {
     "@expo-google-fonts/poppins": "0.4.1",
