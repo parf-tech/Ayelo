@@ -1,5 +1,6 @@
 <?php
 
+use App\Exceptions\ContentNotAllowed;
 use App\Exceptions\ReauthenticationRefused;
 use App\Exceptions\ReauthenticationThrottled;
 use App\Http\Middleware\EnsureAccountActive;
@@ -40,7 +41,7 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Refus attendus (mauvais mot de passe, trop d'essais) : réponses normales, pas des incidents à journaliser.
-        $exceptions->dontReport([ReauthenticationRefused::class, ReauthenticationThrottled::class]);
+        $exceptions->dontReport([ReauthenticationRefused::class, ReauthenticationThrottled::class, ContentNotAllowed::class]);
 
         // Suivi d'erreurs externe, sans effet tant que SENTRY_LARAVEL_DSN est vide (config/sentry.php, filtre SentryScrubber).
         Integration::handles($exceptions);
@@ -54,6 +55,15 @@ return Application::configure(basePath: dirname(__DIR__))
                     'message' => 'Données invalides.',
                     'fields' => $e->errors(),
                 ]], 422);
+            }
+        });
+
+        // Texte refusé par le filtre (messages, biographie, nom) : 422 avec un code propre, que l'application mobile traduit.
+        $exceptions->render(function (ContentNotAllowed $e, Request $request) {
+            if ($request->is('api/*')) {
+                $message = 'Ce texte contient des propos qui ne sont pas autorisés. Reformulez-le.';
+
+                return response()->json(['error' => ['code' => 'content_not_allowed', 'message' => $message, 'fields' => [$e->field => [$message]]]], 422);
             }
         });
 

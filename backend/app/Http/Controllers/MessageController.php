@@ -8,6 +8,7 @@ use App\Jobs\SendPush;
 use App\Services\Conversations;
 use App\Services\MessageSafety;
 use App\Services\Storage\MediaStorage;
+use App\Services\TextFilter;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -52,7 +53,7 @@ class MessageController extends Controller
         ]);
     }
 
-    public function store(Request $request, string $id, Conversations $conversations, MessageSafety $safety): JsonResponse
+    public function store(Request $request, string $id, Conversations $conversations, MessageSafety $safety, TextFilter $filter): JsonResponse
     {
         $me = $request->user();
         $conversation = $conversations->forParticipant($id, $me->id);
@@ -82,6 +83,8 @@ class MessageController extends Controller
             if (trim((string) ($data['body'] ?? '')) === '') {
                 throw ValidationException::withMessages(['body' => ['Message vide.']]);
             }
+            // Insultes, propos haineux et menaces : refusés avant tout enregistrement, diffusion ou notification (FR-I-10).
+            $filter->assertAllowed(['body' => $data['body']]);
         } else {
             $this->assertMedia($data, $me->id);
         }
@@ -110,6 +113,9 @@ class MessageController extends Controller
 
         $message = DB::table('messages')->where('id', $messageId)->first();
         $hint = $data['type'] === 'text' ? $safety->inspect($me->id, (string) $data['body']) : null;
+        if ($data['type'] === 'text') {
+            $filter->note($me->id, (string) $data['body'], 'message');
+        }
 
         $payload = $this->presentOne($message) + ($hint ? ['safety_hint' => $hint] : []);
         // Diffusion immédiate (ShouldBroadcastNow) : Reverb injoignable ne doit pas transformer un message enregistré en erreur 500.
