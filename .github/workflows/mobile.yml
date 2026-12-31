@@ -44,7 +44,8 @@ jobs:
         run: npm run test:coverage
       - name: Android bundle (compilation uniquement)
         run: npx expo export --platform android --output-dir "$RUNNER_TEMP/export"
-      - name: Audit des dépendances de production (bloquant à partir de « high »)
-        # Sans `continue-on-error` : une vulnérabilité de niveau high ou critical dans une dépendance de production fait échouer le job.
-        # Mesuré le 2026-11-23 : 0 high, 21 moderate (non bloquants).
-        run: npm audit --omit=dev --audit-level=high
+      - name: Audit des dépendances de production (bloquant à partir de « high », exceptions nommées)
+        # Sans `continue-on-error` : un avis de niveau high ou critical dans une dépendance de production fait échouer le job, sauf ceux
+        # que audit-exceptions.json accepte nommément (identifiant, raison, date de révision ; une exception périmée échoue aussi).
+        # Mesuré le 2026-12-31 : 2 high sans correctif (domutils, via react-native-svg), 23 moderate (non bloquants).
+        run: npm run audit:gate

@@ -8,7 +8,7 @@
     "require": {
         "php": "^8.2",
         "aws/aws-sdk-php": "^3.403",
-        "filament/filament": "4.16.1",
+        "filament/filament": "4.17.7",
         "firebase/php-jwt": "^7.2",
         "laravel/framework": "^12.0",
         "laravel/reverb": "^1.12",
@@ -90,6 +90,11 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
+        },
+        "audit": {
+            "ignore": {
+                "PKSA-ksz1-8djv-qfc9": "openspout/openspout, lecteur XLSX (GHSA-2fvc-2hc6-3v92) : temps quadratique sur un format de nombre mal ferme. Atteint seulement en LISANT un fichier XLSX ; l'application n'importe aucun fichier (Filament n'emploie openspout que pour ecrire des exports) et filament/actions exige ^4.23, sans version corrigee. Revue due le 2027-02-28 (docs/runbooks/dependances.md)."
+            }
         }
     },
     "minimum-stability": "stable",

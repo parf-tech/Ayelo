@@ -1,0 +1,14 @@
+[
+  {
+    "advisory": "GHSA-42h4-gpjh-8xhf",
+    "package": "domutils",
+    "reason": "Charge excessive du processeur sur un document très imbriqué. Via react-native-svg > css-select, utilisés seulement par SvgCss et SvgXml pour lire du SVG ou du CSS externe ; l'application n'emploie que les formes de base (Svg, Path...) de ses propres icônes. Aucun correctif sans changement de version majeure de css-select.",
+    "reviewBy": "2027-02-28"
+  },
+  {
+    "advisory": "GHSA-67qx-9g9r-35qr",
+    "package": "domutils",
+    "reason": "Multiplication d'objets dans getFeed() (flux RSS ou Atom), jamais appelée par react-native-svg ni par l'application. Même chaîne et même absence de correctif que l'avis précédent.",
+    "reviewBy": "2027-02-28"
+  }
+]
