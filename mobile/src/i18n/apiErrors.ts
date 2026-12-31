@@ -12,6 +12,7 @@ const CODE_KEYS: Record<string, TranslationKey> = {
   quota_reached: 'error.quota_reached',
   credit_required: 'error.credit_required',
   conversation_closed: 'error.conversation_closed',
+  content_not_allowed: 'error.content_not_allowed',
   match_required: 'error.match_required',
   consent_required: 'error.consent_required',
   invalid_selfie: 'error.invalid_selfie',

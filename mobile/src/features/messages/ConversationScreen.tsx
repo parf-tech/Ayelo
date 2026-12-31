@@ -76,7 +76,14 @@ export function ConversationScreen() {
     const text = draft;
     if (!text.trim()) return;
     setDraft('');
-    void thread.send(text);
+    void (async () => {
+      const failure = await thread.send(text);
+      if (failure?.refused) {
+        // Texte refusé par le filtre : il revient dans le champ (sauf si l'on a déjà tapé autre chose) avec l'explication.
+        setDraft((current) => (current === '' ? text : current));
+        setNotice(t('error.content_not_allowed'));
+      }
+    })();
   };
 
   /** Affiche l'erreur d'un envoi d'image (le message local est déjà en « échec », avec « Renvoyer »). */

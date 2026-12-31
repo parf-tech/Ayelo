@@ -141,6 +141,19 @@ describe('S60 Édition du profil : modifications non enregistrées', () => {
     expect(emitRemove({ type: 'GO_BACK' })).toBe(false);
   });
 
+  it('texte refusé par le filtre (422 content_not_allowed) : bannière traduite, on reste sur l’écran', async () => {
+    installFakeApi({
+      'GET /me': [200, ME],
+      'PUT /me/profile': [422, { error: { code: 'content_not_allowed', message: 'x', fields: { bio: ['x'] } } }],
+    } as never);
+    await renderShell(<ProfileEditScreen />);
+    await editBio('Un texte refusé');
+    await user().press(screen.getByTestId('edit-save'));
+
+    expect(await screen.findByTestId('edit-banner')).toHaveTextContent('Ce texte contient des propos qui ne sont pas autorisés. Reformulez-le.');
+    expect(router.back).not.toHaveBeenCalled();
+  });
+
   it('après un enregistrement réussi, on quitte sans avis', async () => {
     installFakeApi({ 'GET /me': [200, ME], 'PUT /me/profile': [200, meFixture()] } as never);
     await renderShell(<ProfileEditScreen />);

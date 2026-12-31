@@ -13,6 +13,7 @@ export const commonFr = {
   'error.quota_reached': 'Limite atteinte pour aujourd’hui. Réessayez demain ou passez à Premium.',
   'error.credit_required': 'Un crédit « Conversation » ou un abonnement Premium est nécessaire.',
   'error.conversation_closed': 'Cette conversation n’est plus disponible.',
+  'error.content_not_allowed': 'Ce texte contient des propos qui ne sont pas autorisés. Reformulez-le.',
   'error.match_required': 'Les appels sont réservés aux matchs.',
   'error.not_found': 'Ce contenu n’est plus disponible.',
   'error.forbidden': 'Action non autorisée.',

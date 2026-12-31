@@ -99,6 +99,7 @@ describe('apiErrorMessage', () => {
     expect(apiErrorMessage(err(401, 'invalid_credentials')).key).toBe('error.invalid_credentials');
     expect(apiErrorMessage(err(403, 'account_restricted')).key).toBe('error.account_restricted');
     expect(apiErrorMessage(err(422, 'validation_failed')).key).toBe('error.validation');
+    expect(apiErrorMessage(err(422, 'content_not_allowed')).key).toBe('error.content_not_allowed');
     expect(apiErrorMessage(err(500, 'server_error')).key).toBe('error.server');
     expect(apiErrorMessage(err(0, 'network_error')).key).toBe('error.network');
     expect(apiErrorMessage(err(0, 'config_missing')).key).toBe('error.config');

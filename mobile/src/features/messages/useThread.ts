@@ -45,6 +45,8 @@ type MediaDraft = { type: MediaType; file: PickedImage; durationSeconds?: number
 /** Issue d'un envoi de média : l'erreur est rendue à l'écran, qui l'affiche (le message local passe aussi en « échec »). */
 export type ImageSendResult = { ok: true } | { ok: false; error: unknown };
 export type MediaSendResult = ImageSendResult;
+/** Échec d'un envoi de texte ; `refused` : le serveur a refusé le texte (filtre), le message local est retiré. */
+export type TextSendFailure = { error: unknown; refused: boolean };
 
 export type MediaInput = { type: MediaType; file: PickedImage; durationSeconds?: number };
 
@@ -157,16 +159,21 @@ export function useThread(conversationId: string) {
   }, [api, conversationId, incomingId]);
 
   const post = useCallback(
-    async (clientId: string, body: string) => {
+    async (clientId: string, body: string): Promise<TextSendFailure | undefined> => {
       try {
         const saved: Message = await api.messaging.sendMessage(conversationId, { client_id: clientId, type: 'text', body });
-        if (!mounted.current) return;
+        if (!mounted.current) return undefined;
         if (saved.safety_hint === 'money_request') setSafetyHint(true);
         setMessages((previous) => mergeMessage(removeByClientId(previous, clientId), saved));
+        return undefined;
       } catch (e) {
-        if (!mounted.current) return;
-        if (isApiError(e) && e.code === 'conversation_closed') setClosed(true);
-        setMessages((previous) => setLocalState(previous, clientId, 'failed'));
+        const refused = isApiError(e) && e.code === 'content_not_allowed';
+        if (mounted.current) {
+          if (isApiError(e) && e.code === 'conversation_closed') setClosed(true);
+          // Texte refusé : rien n'est enregistré, un renvoi échouerait de la même façon ; le message local disparaît.
+          setMessages((previous) => (refused ? removeByClientId(previous, clientId) : setLocalState(previous, clientId, 'failed')));
+        }
+        return { error: e, refused };
       }
     },
     [api, conversationId],
@@ -241,9 +248,9 @@ export function useThread(conversationId: string) {
   );
 
   const send = useCallback(
-    async (text: string) => {
+    async (text: string): Promise<TextSendFailure | undefined> => {
       const body = text.trim();
-      if (!body || closed) return;
+      if (!body || closed) return undefined;
       const clientId = randomUUID();
       const pending: LocalMessage = {
         id: `local-${clientId}`,
@@ -261,7 +268,7 @@ export function useThread(conversationId: string) {
         local: 'sending',
       };
       setMessages((previous) => addPending(previous, pending));
-      await post(clientId, body);
+      return post(clientId, body);
     },
     [closed, conversationId, myId, post],
   );
@@ -277,8 +284,8 @@ export function useThread(conversationId: string) {
       }
       if (failed.body === null) return undefined;
       setMessages((previous) => setLocalState(previous, clientId, 'sending'));
-      await post(clientId, failed.body);
-      return undefined;
+      const failure = await post(clientId, failed.body);
+      return failure?.refused ? { ok: false, error: failure.error } : undefined;
     },
     [messages, post, postMedia],
   );
