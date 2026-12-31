@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Profile;
 use App\Services\ProfilePresenter;
+use App\Services\TextFilter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -23,7 +25,7 @@ class ProfileController extends Controller
         return response()->json($presenter->self($user, Profile::where('user_id', $user->id)->first()));
     }
 
-    public function upsert(Request $request, ProfilePresenter $presenter): JsonResponse
+    public function upsert(Request $request, ProfilePresenter $presenter, TextFilter $filter): JsonResponse
     {
         $user = $request->user();
         $profile = Profile::where('user_id', $user->id)->first();
@@ -44,6 +46,9 @@ class ProfileController extends Controller
             'intent' => [$required, Rule::in(self::INTENTS)],
         ]);
 
+        // Textes visibles de tous les membres : insultes, propos haineux et menaces refusés (FR-I-10).
+        $filter->assertAllowed(Arr::only($data, ['display_name', 'bio']));
+
         if ($profile === null) {
             $profile = new Profile(['user_id' => $user->id]);
         } elseif (isset($data['residence_country']) && $data['residence_country'] !== $profile->residence_country) {
@@ -55,6 +60,12 @@ class ProfileController extends Controller
         }
 
         $profile->fill($data)->save();
+
+        foreach (['display_name' => 'display_name', 'bio' => 'bio'] as $field => $surface) {
+            if (isset($data[$field])) {
+                $filter->note($user->id, $data[$field], $surface);
+            }
+        }
 
         $payload = $presenter->self($user, $profile->fresh());
 

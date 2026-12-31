@@ -327,6 +327,23 @@ describe('S14 Conversation', () => {
     expect(await screen.findByTestId('conversation-closed')).toBeOnTheScreen();
   });
 
+  it('texte refusé par le filtre (422 content_not_allowed) : pas de message en échec, le texte revient dans le champ, avis traduit', async () => {
+    const fake = installFakeApi(
+      baseRoutes({ 'POST /conversations/c1/messages': [422, { error: { code: 'content_not_allowed', message: 'x', fields: { body: ['x'] } } }] as never }),
+    );
+    await renderShell(<ConversationScreen />, { conversations: true });
+    await screen.findByText('Coucou');
+    const u = user();
+    await u.type(screen.getByTestId('conversation-input'), 'Un texte refusé');
+    await u.press(screen.getByTestId('conversation-send'));
+
+    expect(await screen.findByTestId('conversation-notice')).toHaveTextContent('Ce texte contient des propos qui ne sont pas autorisés. Reformulez-le.');
+    expect(screen.getByTestId('conversation-input').props.value).toBe('Un texte refusé');
+    expect(screen.queryByText('Un texte refusé')).toBeNull();
+    expect(screen.queryByTestId(/^retry-/)).toBeNull();
+    expect(fake.called('POST /conversations/c1/messages')).toHaveLength(1);
+  });
+
   it('erreur de chargement : « Réessayer » recharge le fil', async () => {
     const fake = installFakeApi(
       baseRoutes({ 'GET /conversations/c1/messages': [500, { error: { code: 'server_error', message: 'x' } }] as never }),

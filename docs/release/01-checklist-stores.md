@@ -17,7 +17,7 @@ Légende : [x] prouvé | [~] écrit, non vérifié | [ ] à faire
 - [~] Modération avant publication des photos (file humaine ; interface d'administration à faire, spec 009)
 - [ ] Délais de traitement publiés et tenus (24 h ; 2 h mineur suspecté) — dépend de l'effectif de modération
 - [ ] Coordonnées du support dans l'application et sur la fiche
-- [ ] Filtre de contenu offensant (texte) — spec 011 T007
+- [~] Filtre de contenu offensant (texte) : fait en fr / en, liste de départ à faire relire (`docs/runbooks/filtre-texte.md`)
 
 ## Âge et classification
 - [x] Âge minimal 18 ans contrôlé avant la création du compte (déclaratif)

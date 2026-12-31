@@ -13,6 +13,7 @@ export const commonEn = {
   'error.quota_reached': 'Limit reached for today. Try again tomorrow or go Premium.',
   'error.credit_required': 'A “Conversation” credit or a Premium subscription is required.',
   'error.conversation_closed': 'This conversation is no longer available.',
+  'error.content_not_allowed': 'This text contains language that isn’t allowed. Please rephrase it.',
   'error.match_required': 'Calls are reserved for matches.',
   'error.not_found': 'This content is no longer available.',
   'error.forbidden': 'Action not allowed.',
