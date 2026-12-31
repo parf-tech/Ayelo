@@ -90,6 +90,11 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
+        },
+        "audit": {
+            "ignore": {
+                "PKSA-ksz1-8djv-qfc9": "openspout/openspout, lecteur XLSX (GHSA-2fvc-2hc6-3v92) : temps quadratique sur un format de nombre mal ferme. Atteint seulement en LISANT un fichier XLSX ; l'application n'importe aucun fichier (Filament n'emploie openspout que pour ecrire des exports) et filament/actions exige ^4.23, sans version corrigee. Revue due le 2027-02-28 (docs/runbooks/dependances.md)."
+            }
         }
     },
     "minimum-stability": "stable",

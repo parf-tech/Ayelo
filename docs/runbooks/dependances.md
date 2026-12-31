@@ -6,7 +6,7 @@ Une CI verte aujourd'hui peut devenir rouge demain sans qu'aucune ligne ait chan
 
 | côté | contrôle | où | bloque à partir de |
 | --- | --- | --- | --- |
-| serveur | `composer audit` | job `pest` de `.github/workflows/backend.yml` | tout avis |
+| serveur | `composer audit` | job `pest` de `.github/workflows/backend.yml` | tout avis, sauf `config.audit.ignore` de `backend/composer.json` (identifiant et raison) |
 | mobile | `npm run audit:gate` (`mobile/scripts/auditGate.js`) | job `checks` de `.github/workflows/mobile.yml` | `high`, sauf exceptions nommées |
 
 ## Quand la CI devient rouge sur un avis
@@ -20,10 +20,11 @@ Une CI verte aujourd'hui peut devenir rouge demain sans qu'aucune ligne ait chan
 
 | avis | paquet | pourquoi c'est accepté |
 | --- | --- | --- |
+| PKSA-ksz1-8djv-qfc9 (GHSA-2fvc-2hc6-3v92), serveur | openspout/openspout 4.33.2 | temps quadratique à la LECTURE d'un fichier XLSX ; l'application n'importe aucun fichier (Filament n'emploie openspout que pour écrire des exports) ; filament/actions exige `^4.23` et aucune 4.x corrigée n'existe encore (la 5.21 l'est). Publié le 2026-12-31 |
 | GHSA-42h4-gpjh-8xhf | domutils (via react-native-svg > css-select) | charge excessive sur un document très imbriqué ; ne concerne que `SvgCss` et `SvgXml`, que l'application n'utilise pas (formes de base de ses icônes seulement) |
 | GHSA-67qx-9g9r-35qr | domutils | `getFeed()` (flux RSS), jamais appelé |
 
-À la révision : chercher une version de `react-native-svg` qui dépend de `css-select` 6 ou 7 (et donc de `domutils` 4.1.2 ou plus) ; sinon refaire le raisonnement ci-dessus.
+À la révision : pour openspout, une 4.x corrigée ou un Filament qui accepte la 5.x ; pour domutils, chercher une version de `react-native-svg` qui dépend de `css-select` 6 ou 7 (et donc de `domutils` 4.1.2 ou plus) ; sinon refaire le raisonnement ci-dessus.
 
 ## Dependabot
 
