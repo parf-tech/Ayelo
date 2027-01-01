@@ -1,10 +1,12 @@
 # Déploiement de production (VPS, Docker Compose)
 
-Dernière mise à jour : 2026-11-27. Script : `infra/scripts/deploy.sh`. Contrôle de configuration : `php artisan deploy:preflight`.
+Dernière mise à jour : 2026-12-31. Script : `infra/scripts/deploy.sh`. Contrôle de configuration : `php artisan deploy:preflight`.
 
 **2026-11-26 : mise à jour de la production** (`a981e4b` vers `5ff6602`) : sauvegarde, construction, contrôle de configuration, 8 migrations, santé ok, puis `caddy validate` et `caddy reload` à la main. Un premier essai s'est arrêté à la construction (image `transcode` jamais construite auparavant ; la CI la construit désormais). La production n'avait pas changé, mais le dossier du serveur et une partie des images portaient déjà le nouveau code : **après un déploiement raté, ne pas lancer `docker compose up`** avant un déploiement réussi (nouveau code sans ses migrations).
 
 **2026-11-26, second passage** (`5ff6602` vers `122a497`) : correctifs de sécurité Symfony et league/csv, plafond des journaux Docker, puis `DB_PERSISTENT=true` par un déploiement `--skip-build`. Le plafond des journaux a recréé tous les conteneurs : pendant la recréation de Redis, l'ancienne application a journalisé quelques erreurs de connexion (18:42:59 à 18:43:06 UTC), aucune tâche échouée. Défaut connu, sans effet : `reverb` journalise à chaque démarrage « ADMIN_DOMAIN est vide » parce qu'il ne reçoit pas cette variable (le panneau reste lié à son domaine) ; à corriger.
+
+**2026-12-31** : `93bcaa8` vers `40bce3e` (63 mises à jour correctives du serveur après les avis du mois : Laravel 12.78, Filament 4.17.7, Livewire, Reverb, Predis, Guzzle, Symfony, aucune version majeure ; `docs/runbooks/dependances.md`), puis vers `e61ab52` (filtre de texte, `docs/runbooks/filtre-texte.md`). Vérifié : 13 conteneurs sains, santé `ok`, page de connexion du panneau rendue, lecture signée acceptée par le stockage réel (objet d'essai supprimé), liste de refus chargée (92 termes), rendu 422 `content_not_allowed`, aucune tâche échouée. Le premier e-mail d'essai après le redémarrage a échoué sans que le message d'erreur soit relu, puis cinq envois consécutifs ont été acceptés : à surveiller si cela se reproduit après un redémarrage.
 
 **2026-11-27** : `716c7b2` (suivi d'erreurs Sentry, fermé), puis `93bcaa8` (corrections de performance ; la mise en cache lance désormais `filament:optimize`). Vérifié : adresse de lecture signée acceptée par le stockage réel (signature altérée refusée en 403, objet d'essai supprimé), page de connexion du panneau rendue, santé `ok`.
 
