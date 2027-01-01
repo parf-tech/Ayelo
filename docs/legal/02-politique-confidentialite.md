@@ -20,7 +20,7 @@
 | archive d'export de vos données | vous remettre une copie de vos données | obligation légale (droit d'accès) | **7 jours** puis suppression de l'objet et de la ligne (`exports:purge`) |
 | codes à usage unique (vérification d'e-mail, réinitialisation) | sécuriser le compte | contrat | 24 h (vérification), 60 min (réinitialisation) |
 | envois de médias non finalisés ou orphelins | hygiène du stockage | intérêt légitime | 24 h (non finalisés), 48 h (objets sans ligne en base) |
-| journaux techniques du serveur (`laravel.log`) | exploitation, sécurité | intérêt légitime | **non défini** : fichier unique, sans rotation configurée, niveau `debug` par défaut ; contenu non audité (à décider et à documenter) |
+| journaux techniques du serveur (`laravel-AAAA-MM-JJ.log`, journaux des conteneurs) | exploitation, sécurité | intérêt légitime | **14 jours** de fichiers (`LOG_DAILY_DAYS`), niveau `info`, e-mails et jetons masqués (`RedactSensitiveData`) ; journaux des conteneurs : 5 fichiers de 10 Mo chacun (mis à jour le 2027-01-01 d'après le code : l'ancienne mention « sans rotation » était périmée) ; contenu non audité, adresses IP éventuelles dans les journaux des conteneurs : à vérifier |
 | achats | fournir l'accès Premium, comptabilité | contrat, obligation légale | [durée comptable — juriste] |
 | position approximative (phase ultérieure) | rencontres à proximité | **consentement** | non applicable pour le lancement |
 
