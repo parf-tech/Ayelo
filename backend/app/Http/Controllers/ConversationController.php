@@ -134,7 +134,12 @@ class ConversationController extends Controller
             $result = DB::transaction(function () use ($me, $pair, $premium, $conversations, $today) {
                 // Verrou sur la ligne utilisateur : deux ouvertures simultanées ne dépensent pas le même crédit et le quota
                 // ci-dessous est lu sous verrou (revue F-25 : pas de dépassement par requêtes parallèles).
-                DB::table('users')->where('id', $me->id)->lockForUpdate()->first();
+                // « for no key update » et non « for update » : l'insertion de la conversation prend un verrou « for key share »
+                // sur les DEUX lignes users (clés étrangères). Avec « for update », A et B qui s'ouvrent l'un l'autre au même
+                // instant se bloquaient mutuellement (interblocage PostgreSQL 40P01, erreur 500 pour l'un des deux ; essai de
+                // concurrence réelle du 2027-01-01). « for no key update » sérialise toujours deux ouvertures du même compte,
+                // sans gêner le contrôle des clés étrangères de l'autre.
+                DB::table('users')->where('id', $me->id)->lock('for no key update')->first();
 
                 // Anti-spam : 10 nouvelles conversations par jour pour un compte gratuit (docs/10).
                 if (! $premium && (int) DB::table('daily_counters')->where(['user_id' => $me->id, 'day' => $today, 'kind' => 'new_conversations'])->value('count') >= 10) {
