@@ -215,6 +215,8 @@ services:
       APP_DEBUG: ${APP_DEBUG:-false}
       APP_URL: ${APP_URL:-}
       APP_WEB_URL: ${APP_WEB_URL:-}
+      # Nom d'hôte, pas un secret : sans lui, le démarrage de l'application journalise « ADMIN_DOMAIN est vide » (ligne critique).
+      ADMIN_DOMAIN: ${ADMIN_DOMAIN:-}
       LOG_CHANNEL: ${LOG_CHANNEL:-stack}
       LOG_STACK: ${LOG_STACK:-daily}
       LOG_LEVEL: ${LOG_LEVEL:-info}

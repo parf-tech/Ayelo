@@ -88,6 +88,11 @@ jobs:
           sans_plafond="$(echo "$json" | jq -r '.services | to_entries[] | select(.value.logging.options["max-size"] == null or .value.logging.options["max-file"] == null) | .key')"
           if [ -n "$sans_plafond" ]; then echo "ERREUR : services sans plafond de journaux :"; echo "$sans_plafond"; exit 1; fi
           echo "journaux plafonnés"
+          # Chaque conteneur PHP reçoit ADMIN_DOMAIN (par env_file ou par sa liste) : sans elle, il journalise une ligne critique
+          # « ADMIN_DOMAIN est vide » à chaque démarrage, comme le faisait reverb.
+          sans_domaine="$(echo "$json" | jq -r '.services | to_entries[] | select((.value.command // []) | tostring | contains("php")) | select(.value.environment.ADMIN_DOMAIN == null) | .key')"
+          if [ -n "$sans_domaine" ]; then echo "ERREUR : services PHP sans ADMIN_DOMAIN :"; echo "$sans_domaine"; exit 1; fi
+          echo "ADMIN_DOMAIN transmis aux services PHP"
 
       - name: Le compose refuse de démarrer sans destinataire GPG (chiffrement obligatoire)
         env:
