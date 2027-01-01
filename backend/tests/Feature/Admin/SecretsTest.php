@@ -57,15 +57,17 @@ it('ne charge jamais le hash du mot de passe des utilisateurs dans le back-offic
 
 it('cache mot de passe et secrets du personnel à la sérialisation', function () {
     $staff = Seed::staff('admin');
-    $staff->recovery_codes_encrypted = ['abc', 'def'];
+    // Codes à motif improbable : « abc » figurait parfois par hasard dans l'identifiant aléatoire sérialisé (échec constaté en CI le 2027-01-01).
+    $codes = ['ZQ-recup-7f3k9', 'ZQ-recup-2m8x4'];
+    $staff->recovery_codes_encrypted = $codes;
     $staff->save();
 
     $array = $staff->fresh()->toArray();
     expect($array)->not->toHaveKeys(['password', 'totp_secret_encrypted', 'recovery_codes_encrypted']);
-    expect(json_encode($staff->fresh()))->not->toContain('JBSWY3DPEHPK3PXP')->and(json_encode($staff->fresh()))->not->toContain('abc');
+    expect(json_encode($staff->fresh()))->not->toContain('JBSWY3DPEHPK3PXP')->and(json_encode($staff->fresh()))->not->toContain($codes[0]);
     $raw = DB::table('staff_users')->where('id', $staff->id)->value('recovery_codes_encrypted');
-    expect($raw)->not->toContain('abc');
-    expect(StaffUser::find($staff->id)->recovery_codes_encrypted)->toBe(['abc', 'def']);
+    expect($raw)->not->toContain($codes[0]);
+    expect(StaffUser::find($staff->id)->recovery_codes_encrypted)->toBe($codes);
 });
 
 it('le journal d’audit ne contient jamais de secret après connexion, ajustement et création de compte', function () {
