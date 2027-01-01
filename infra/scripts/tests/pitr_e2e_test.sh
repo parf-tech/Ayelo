@@ -62,7 +62,7 @@ docker run --rm --user 0 --entrypoint chown -v "$P-wal:/wal" "$IMAGE" 999:999 /w
 echo "-- base A : archivage WAL actif"
 docker run -d --name "$P-a" -e POSTGRES_PASSWORD=essai -e POSTGRES_DB=app \
   -v "$P-adata:/var/lib/postgresql/data" -v "$P-wal:/wal" -v "$SCRIPTS/wal-archive.sh:/usr/local/bin/wal-archive.sh:ro" \
-  "$IMAGE" -c wal_level=replica -c archive_mode=on -c "archive_command=/usr/local/bin/wal-archive.sh %p %f" -c archive_timeout=10 >/dev/null
+  "$IMAGE" -c wal_level=replica -c archive_mode=on -c "archive_command=bash /usr/local/bin/wal-archive.sh %p %f" -c archive_timeout=10 >/dev/null
 wait_ready "$P-a"
 
 sql "$P-a" "create table t (n int primary key, lot int not null)" >/dev/null
@@ -94,20 +94,20 @@ docker stop -t 30 "$P-a" >/dev/null
 restore() { # restore <volume> <instant|latest>
   docker run --rm --user 0 --entrypoint bash \
     -v "$SCRIPTS:/scripts:ro" -v "$WORK:/in:ro" -v "$P-wal:/wal:ro" -v "$1:/restore" "$IMAGE" \
-    -c "/scripts/pitr-restore.sh /in/base.tar.gz /wal /restore \"$2\" && chown -R 999:999 /restore"
+    -c "bash /scripts/pitr-restore.sh /in/base.tar.gz /wal /restore \"$2\" && chown -R 999:999 /restore"
 }
 
 echo "-- garde-fous du script de restauration"
 refused "un instant sans fuseau est refusé" docker run --rm --user 0 --entrypoint bash -v "$SCRIPTS:/scripts:ro" -v "$WORK:/in:ro" -v "$P-wal:/wal:ro" -v "$P-bdata:/restore" "$IMAGE" \
-  -c "/scripts/pitr-restore.sh /in/base.tar.gz /wal /restore '2027-01-01 12:00:00'"
+  -c "bash /scripts/pitr-restore.sh /in/base.tar.gz /wal /restore '2027-01-01 12:00:00'"
 refused "un texte quelconque est refusé" docker run --rm --user 0 --entrypoint bash -v "$SCRIPTS:/scripts:ro" -v "$WORK:/in:ro" -v "$P-wal:/wal:ro" -v "$P-bdata:/restore" "$IMAGE" \
-  -c "/scripts/pitr-restore.sh /in/base.tar.gz /wal /restore \"x'; drop table t; --\""
+  -c "bash /scripts/pitr-restore.sh /in/base.tar.gz /wal /restore \"x'; drop table t; --\""
 
 echo "-- reprise jusqu'à T1 = $T1"
 restore "$P-bdata" "$T1"
 # Un dossier déjà rempli n'est jamais écrasé.
 refused "un dossier de données non vide est refusé" docker run --rm --user 0 --entrypoint bash -v "$SCRIPTS:/scripts:ro" -v "$WORK:/in:ro" -v "$P-wal:/wal:ro" -v "$P-bdata:/restore" "$IMAGE" \
-  -c "/scripts/pitr-restore.sh /in/base.tar.gz /wal /restore latest"
+  -c "bash /scripts/pitr-restore.sh /in/base.tar.gz /wal /restore latest"
 docker run -d --name "$P-b" -e POSTGRES_PASSWORD=essai -v "$P-bdata:/var/lib/postgresql/data" -v "$P-wal:/wal:ro" "$IMAGE" >/dev/null
 wait_ready "$P-b"
 for _ in $(seq 1 60); do

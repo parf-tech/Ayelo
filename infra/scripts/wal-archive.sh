@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # archive_command de PostgreSQL : copie un segment WAL terminé vers WAL_ARCHIVE_DIR (volume partagé), de façon atomique et durable.
-#   postgresql.conf : archive_mode = on ; archive_command = '/usr/local/bin/wal-archive.sh %p %f'
+#   postgresql.conf : archive_mode = on ; archive_command = 'bash /usr/local/bin/wal-archive.sh %p %f'
+#   (« bash » devant : les scripts du dépôt sont enregistrés sans bit d'exécution, comme deploy.sh ; sans lui, « Permission denied » et aucun segment archivé)
 # Contrat de PostgreSQL : code 0 seulement si le segment est archivé pour de bon (sinon il le garde et réessaie). Donc :
 #   - copie dans un fichier temporaire du même dossier, vidage sur disque, puis renommage (jamais de segment à moitié écrit) ;
 #   - un segment déjà archivé avec le MÊME contenu est un succès (PostgreSQL peut rejouer la commande) ;
