@@ -34,7 +34,7 @@ return [
     'risk_signal' => ['money_keywords' => 'Mots-clés d\'argent', 'refund_after_spend' => 'Remboursement après dépense'],
     'context' => ['profile' => 'Profil', 'conversation' => 'Conversation', 'message' => 'Message', 'call' => 'Appel', 'story' => 'Story'],
     'audit' => [
-        'media' => ['approved' => 'Média approuvé', 'rejected' => 'Média rejeté', 'preview' => 'Aperçu de média'],
+        'media' => ['approved' => 'Média approuvé', 'rejected' => 'Média rejeté', 'preview' => 'Aperçu de média', 'claim' => 'Média pris en charge', 'release' => 'Média libéré', 'takeover' => 'Média repris'],
         'report' => ['warning' => 'Signalement : avertissement', 'suspension' => 'Signalement : suspension', 'ban' => 'Signalement : bannissement', 'dismiss' => 'Signalement classé', 'lift_preventive' => 'Suspension préventive levée'],
         'appeal' => ['accepted' => 'Contestation acceptée', 'rejected' => 'Contestation rejetée'],
         'user' => ['suspended' => 'Compte suspendu', 'banned' => 'Compte banni', 'reactivated' => 'Compte réactivé'],
@@ -108,7 +108,7 @@ return [
         'credits_conversation' => 'Crédits conversation', 'credits_proposal' => 'Crédits proposition', 'coins' => 'Pièces',
         'signal' => 'Signal', 'weight' => 'Poids', 'delta' => 'Variation', 'note' => 'Note',
     ],
-    'filter' => ['overdue' => 'En retard', 'mine' => 'Mes signalements'],
+    'filter' => ['overdue' => 'En retard', 'mine' => 'Mes signalements', 'mine_media' => 'Mes médias'],
     'sla' => ['remaining' => 'dans :time', 'overdue' => 'en retard de :time'],
     'action' => [
         'warn' => 'Avertir', 'suspend' => 'Suspendre', 'ban' => 'Bannir', 'dismiss' => 'Classer sans suite',
@@ -133,7 +133,10 @@ return [
             'take_over' => 'Ce signalement est pris en charge par une autre personne : le reprendre lui retire le verrou. L’action est tracée.',
             'lift_preventive' => 'Le compte est réactivé et le signalement classé : à faire seulement si la personne est majeure.',
         ],
-        'media' => ['reject' => 'Le fichier sera supprimé du stockage. Cette action est irréversible.'],
+        'media' => [
+            'reject' => 'Le fichier sera supprimé du stockage. Cette action est irréversible.',
+            'take_over' => 'Ce média est pris en charge par une autre personne : le reprendre lui retire le verrou. L’action est tracée.',
+        ],
         'verification' => [
             'approve' => 'Le badge « vérifié » est attribué et le selfie est supprimé.',
             'reject' => 'Le selfie sera supprimé définitivement du stockage et le motif communiqué à l\'utilisateur. Cette action est irréversible.',
@@ -159,6 +162,9 @@ return [
         'reactivated' => 'Compte réactivé.',
         'preview_logged' => 'Aperçu journalisé.',
         'media_approved' => 'Média approuvé.',
+        'media_claimed' => 'Média pris en charge.',
+        'media_released' => 'Média libéré.',
+        'media_reason_required' => 'Choisissez un motif pour refuser ce média.',
         'media_rejected' => 'Média rejeté et supprimé.',
         'selfie_logged' => 'Consultation journalisée. Le lien expire dans :minutes minutes.',
         'verified' => 'Profil vérifié, selfie supprimé.',
@@ -172,6 +178,7 @@ return [
     ],
     'media' => [
         'preview_title' => 'Aperçu du média', 'preview_alt' => 'Média à modérer', 'preview_unavailable' => 'Aperçu indisponible : ce média n\'est plus en attente.',
+        'preview_reason_hint' => 'Motif : seulement pour « Refuser » ; « Approuver » l’ignore.',
         'reveal' => 'Afficher', 'link_expires' => 'Lien d\'aperçu valable :minutes minutes. Le média est flouté jusqu\'au clic sur « Afficher ».',
     ],
     'verification' => ['selfie_alt' => 'Selfie de vérification', 'selfie_placeholder' => 'Cliquez sur « Voir le selfie » (la consultation est journalisée).'],

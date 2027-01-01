@@ -172,6 +172,8 @@ create table media (
   position smallint not null default 0 check (position between 0 and 11),  -- 6 photos max (appli) ; 6..11 = positions temporaires pour réordonner
   moderation_label text,
   moderated_by uuid references staff_users(id) on delete set null,
+  assigned_to uuid references staff_users(id) on delete set null,  -- « Prendre » : verrou de décision, expire (admin.assignment_ttl_minutes)
+  assigned_at timestamptz,
   purge_after timestamptz,                         -- selfie de vérification : supprimé après décision
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -179,6 +181,7 @@ create table media (
 create index on media (user_id, kind);
 create index media_approved_photo_idx on media (user_id) where kind = 'profile_photo' and status = 'approved';  -- découverte : photo approuvée
 create index on media (status, created_at);
+create index media_assigned_to_idx on media (assigned_to) where assigned_to is not null;
 create unique index media_photo_position_unique on media (user_id, position)
   where kind = 'profile_photo' and status in ('pending_upload','transcoding','processing','approved');
 

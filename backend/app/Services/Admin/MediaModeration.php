@@ -43,8 +43,10 @@ class MediaModeration extends AdminService
     public function approve(StaffUser $actor, string $mediaId): void
     {
         $this->audited($actor, Permissions::MEDIA_MODERATE, 'media.approved', 'media', $mediaId, function () use ($actor, $mediaId) {
-            $media = $this->pending($mediaId);
-            DB::table('media')->where('id', $mediaId)->update(['status' => 'approved', 'moderated_by' => $actor->id, 'updated_at' => now()]);
+            $media = $this->pending($mediaId, $actor->id);
+            DB::table('media')->where('id', $mediaId)->update([
+                'status' => 'approved', 'moderated_by' => $actor->id, 'assigned_to' => null, 'assigned_at' => null, 'updated_at' => now(),
+            ]);
 
             return new Change(null, ['status' => 'processing', 'kind' => $media->kind, 'user_id' => $media->user_id], ['status' => 'approved']);
         });
@@ -60,9 +62,9 @@ class MediaModeration extends AdminService
         }
 
         $key = $this->audited($actor, Permissions::MEDIA_MODERATE, 'media.rejected', 'media', $mediaId, function () use ($actor, $mediaId, $label) {
-            $media = $this->pending($mediaId);
+            $media = $this->pending($mediaId, $actor->id);
             DB::table('media')->where('id', $mediaId)->update([
-                'status' => 'rejected', 'moderation_label' => $label, 'moderated_by' => $actor->id, 'updated_at' => now(),
+                'status' => 'rejected', 'moderation_label' => $label, 'moderated_by' => $actor->id, 'assigned_to' => null, 'assigned_at' => null, 'updated_at' => now(),
             ]);
 
             return new Change($media->storage_key, ['status' => 'processing', 'kind' => $media->kind, 'user_id' => $media->user_id], ['status' => 'rejected', 'label' => $label]);
@@ -78,7 +80,11 @@ class MediaModeration extends AdminService
         $this->notifier->decided($mediaId, 'rejected');
     }
 
-    private function pending(string $mediaId): object
+    /**
+     * Média verrouillé en base, encore à modérer. Avec `$deciderId` (approbation, refus), un média pris par une autre personne dont le
+     * verrou n'a pas expiré est refusé (MediaAssignment) ; l'aperçu n'en passe pas : il reste ouvert à tous.
+     */
+    private function pending(string $mediaId, ?string $deciderId = null): object
     {
         $media = DB::table('media')->where('id', $mediaId)->lockForUpdate()->first();
         if ($media === null || $media->status !== 'processing') {
@@ -86,6 +92,10 @@ class MediaModeration extends AdminService
         }
         if ($media->kind === 'verification_selfie') {
             throw new DomainException('Les selfies de vérification se traitent dans la file Vérifications.');
+        }
+        if ($deciderId !== null && MediaAssignment::lockedByOther($media, $deciderId)) {
+            $holder = DB::table('staff_users')->where('id', $media->assigned_to)->value('email');
+            throw new DomainException('Ce média est pris en charge par '.($holder ?? 'un autre membre du personnel').'.');
         }
 
         return $media;

@@ -31,30 +31,6 @@ parameters:
 			path: ../../backend/app/Filament/Resources/AppealResource/AppealActions.php
 
 		-
-			message: '#^Access to an undefined property App\\Filament\\Models\\MediaItem\:\:\$mime_type\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../backend/app/Filament/Resources/MediaItemResource.php
-
-		-
-			message: '#^Parameter \#2 \$mediaId of method App\\Services\\Admin\\MediaModeration\:\:approve\(\) expects string, int given\.$#'
-			identifier: argument.type
-			count: 1
-			path: ../../backend/app/Filament/Resources/MediaItemResource.php
-
-		-
-			message: '#^Parameter \#2 \$mediaId of method App\\Services\\Admin\\MediaModeration\:\:preview\(\) expects string, int given\.$#'
-			identifier: argument.type
-			count: 1
-			path: ../../backend/app/Filament/Resources/MediaItemResource.php
-
-		-
-			message: '#^Parameter \#2 \$mediaId of method App\\Services\\Admin\\MediaModeration\:\:reject\(\) expects string, int given\.$#'
-			identifier: argument.type
-			count: 1
-			path: ../../backend/app/Filament/Resources/MediaItemResource.php
-
-		-
 			message: '#^Access to an undefined property App\\Filament\\Models\\Member\:\:\$birthdate\.$#'
 			identifier: property.notFound
 			count: 1

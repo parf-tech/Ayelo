@@ -34,7 +34,7 @@ return [
     'risk_signal' => ['money_keywords' => 'Money keywords', 'refund_after_spend' => 'Refund after spending'],
     'context' => ['profile' => 'Profile', 'conversation' => 'Conversation', 'message' => 'Message', 'call' => 'Call', 'story' => 'Story'],
     'audit' => [
-        'media' => ['approved' => 'Media approved', 'rejected' => 'Media rejected', 'preview' => 'Media preview'],
+        'media' => ['approved' => 'Media approved', 'rejected' => 'Media rejected', 'preview' => 'Media preview', 'claim' => 'Media taken', 'release' => 'Media released', 'takeover' => 'Media taken over'],
         'report' => ['warning' => 'Report: warning', 'suspension' => 'Report: suspension', 'ban' => 'Report: ban', 'dismiss' => 'Report dismissed', 'lift_preventive' => 'Preventive suspension lifted'],
         'appeal' => ['accepted' => 'Appeal accepted', 'rejected' => 'Appeal rejected'],
         'user' => ['suspended' => 'Account suspended', 'banned' => 'Account banned', 'reactivated' => 'Account reactivated'],
@@ -108,7 +108,7 @@ return [
         'credits_conversation' => 'Conversation credits', 'credits_proposal' => 'Proposal credits', 'coins' => 'Coins',
         'signal' => 'Signal', 'weight' => 'Weight', 'delta' => 'Change', 'note' => 'Note',
     ],
-    'filter' => ['overdue' => 'Overdue', 'mine' => 'My reports'],
+    'filter' => ['overdue' => 'Overdue', 'mine' => 'My reports', 'mine_media' => 'My media'],
     'sla' => ['remaining' => 'in :time', 'overdue' => ':time overdue'],
     'action' => [
         'warn' => 'Warn', 'suspend' => 'Suspend', 'ban' => 'Ban', 'dismiss' => 'Dismiss',
@@ -133,7 +133,10 @@ return [
             'take_over' => 'This report is held by someone else: taking it over removes their lock. The action is logged.',
             'lift_preventive' => 'The account is reactivated and the report dismissed: only do this if the person is an adult.',
         ],
-        'media' => ['reject' => 'The file will be deleted from storage. This action cannot be undone.'],
+        'media' => [
+            'reject' => 'The file will be deleted from storage. This action cannot be undone.',
+            'take_over' => 'This media is held by someone else: taking it over removes their lock. The action is logged.',
+        ],
         'verification' => [
             'approve' => 'The "verified" badge is granted and the selfie is deleted.',
             'reject' => 'The selfie will be permanently deleted from storage and the reason sent to the user. This action cannot be undone.',
@@ -159,6 +162,9 @@ return [
         'reactivated' => 'Account reactivated.',
         'preview_logged' => 'Preview logged.',
         'media_approved' => 'Media approved.',
+        'media_claimed' => 'Media taken.',
+        'media_released' => 'Media released.',
+        'media_reason_required' => 'Choose a reason to refuse this media.',
         'media_rejected' => 'Media rejected and deleted.',
         'selfie_logged' => 'View logged. The link expires in :minutes minutes.',
         'verified' => 'Profile verified, selfie deleted.',
@@ -172,6 +178,7 @@ return [
     ],
     'media' => [
         'preview_title' => 'Media preview', 'preview_alt' => 'Media to moderate', 'preview_unavailable' => 'Preview unavailable: this media item is no longer pending.',
+        'preview_reason_hint' => 'Reason: only for "Reject"; "Approve" ignores it.',
         'reveal' => 'Show', 'link_expires' => 'Preview link valid for :minutes minutes. The media stays blurred until you click "Show".',
     ],
     'verification' => ['selfie_alt' => 'Verification selfie', 'selfie_placeholder' => 'Click "View selfie" (the view is logged).'],
