@@ -7,6 +7,7 @@ import { AuthProvider, useAuth } from '../src/auth/AuthProvider';
 import { SignupFlowProvider, useSignupFlow } from '../src/flow/SignupFlowProvider';
 import { OnboardingProvider, useOnboardingDraft } from '../src/features/onboarding/OnboardingProvider';
 import { I18nProvider } from '../src/i18n';
+import { initErrorReporting } from '../src/observability/errorReporting';
 import { PushReception } from '../src/push/PushReception';
 import { PushRegistration } from '../src/push/PushRegistration';
 import { BiometricGate } from '../src/security/BiometricGate';
@@ -15,6 +16,9 @@ import { FontsReadyProvider, ThemeProvider, useTheme } from '../src/theme';
 import { FONT_ASSETS } from '../src/theme/fontAssets';
 import { buildNavigationTheme } from '../src/theme/navigationTheme';
 import { ToastProvider } from '../src/ui';
+
+// Suivi d'erreurs : FERMÉ tant que EXPO_PUBLIC_SENTRY_DSN est vide ou ne désigne pas la région UE (docs/runbooks/observabilite.md).
+initErrorReporting();
 
 /** Efface le parcours d'inscription et le brouillon de profil quand la session change (connexion ou déconnexion). */
 function SessionCleanup() {

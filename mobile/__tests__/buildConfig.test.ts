@@ -68,6 +68,17 @@ describe('check:env (build de production)', () => {
     }
   });
 
+  it('clé de suivi d’erreurs : absente ou de la région UE, rien à signaler ; autre, un avertissement (jamais une erreur, jamais la valeur)', () => {
+    const eu = 'https://0123456789abcdef0123456789abcdef@o1.ingest.de.sentry.io/2';
+    const sentry = (env: Record<string, string | undefined>) => checkEnv(env, { production: true }).warnings.filter((w) => w.includes('SENTRY'));
+    expect(sentry({ ...FULL })).toEqual([]);
+    expect(sentry({ ...FULL, EXPO_PUBLIC_SENTRY_DSN: eu })).toEqual([]);
+    const us = checkEnv({ ...FULL, EXPO_PUBLIC_SENTRY_DSN: 'https://0123456789abcdef0123456789abcdef@o1.ingest.us.sentry.io/2' }, { production: true });
+    expect(us.errors).toEqual([]);
+    expect(us.warnings.filter((w) => w.includes('SENTRY'))).toHaveLength(1);
+    expect(us.warnings.join(' ')).not.toContain('0123456789abcdef');
+  });
+
   it('les variables exigées sont celles que l\'application lit réellement', () => {
     const { REQUIRED } = require('../scripts/check-env.js') as { REQUIRED: string[] };
     const env = fs.readFileSync(path.join(root, 'src', 'config', 'env.ts'), 'utf8');
