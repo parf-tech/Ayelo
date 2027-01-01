@@ -56,7 +56,7 @@ Toutes les données ci-dessous sont **liées à l'identité du membre** et colle
 | Identifiers : Device ID | oui | empreinte d'appareil et jeton de notification |
 | Purchases : Purchase History | oui | abonnements et crédits (RevenueCat) |
 | Usage Data : Product Interaction | oui | « j'aime », présence (dernière connexion) ; pas d'analytique |
-| Diagnostics | non | aucune collecte de plantages côté application |
+| Diagnostics | non | aucune collecte de plantages tant que le suivi d'erreurs mobile est fermé (`EXPO_PUBLIC_SENTRY_DSN` vide, installé le 2027-01-01). **À passer à oui (Crash Data, non lié à l'identité, pas de suivi) avant d'ouvrir ce suivi** : `docs/runbooks/observabilite.md` |
 | Financial Info, Health, Contacts, Browsing et Search History | non | paiement géré par les stores |
 
 ## 4. Google Play : « Sécurité des données »
@@ -72,7 +72,7 @@ Toutes les données ci-dessous sont **liées à l'identité du membre** et colle
 | Photos et vidéos | oui | non | fonctionnement |
 | Messages : messages dans l'application | oui | non | fonctionnement |
 | Fichiers audio | non à la première version | | |
-| Infos et performances de l'application | non | | |
+| Infos et performances de l'application | non tant que le suivi d'erreurs mobile est fermé ; **oui (journaux de plantage, facultative : non) avant de l'ouvrir** | | diagnostic (`docs/runbooks/observabilite.md`) |
 | Activité dans l'application : interactions | oui | non | fonctionnement |
 | Infos financières : historique des achats | oui | non | fonctionnement |
 | Appareil ou autres identifiants | oui | non | fonctionnement, sécurité |

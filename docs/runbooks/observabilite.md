@@ -62,7 +62,7 @@ Retiré avant l'envoi (`App\Logging\SentryScrubber`, essayé par `SentryTest`) :
 
 **Limite** : un message d'exception écrit par notre code avec un pseudo ou un texte de membre partirait tel quel. Ne jamais mettre de donnée de membre dans un message d'exception.
 
-**Non couvert** : `reverb` (il ne reçoit pas la clé) et l'application mobile.
+**Non couvert** : `reverb` (il ne reçoit pas la clé). L'application mobile a son propre suivi, voir plus bas.
 
 ### Activer
 
@@ -74,3 +74,18 @@ Retiré avant l'envoi (`App\Logging\SentryScrubber`, essayé par `SentryTest`) :
 6. Règles d'alerte à créer dans Sentry : nouvelle erreur en production, pic de fréquence (> 20 événements en 5 min).
 
 **Fermer** : vider la clé, puis déployer.
+
+## Suivi d'erreurs de l'application mobile (installé le 2027-01-01, fermé par défaut)
+
+`@sentry/react-native` est installé (`mobile/src/observability/`, appelé au démarrage par `mobile/app/_layout.tsx`). Tant que `EXPO_PUBLIC_SENTRY_DSN` est vide **ou ne désigne pas la région UE** (hôte « ….ingest.de.sentry.io », clé publique et identifiant de projet, rien d'autre), `initErrorReporting()` ne fait rien et le paquet n'est pas chargé. Jamais essayé sur appareil : le code est testé avec un double du paquet (`mobile/__tests__/errorReporting.test.ts`, `buildConfig.test.ts`), l'application compile (`expo export`).
+
+**Ce qui part une fois ouvert** : plantages natifs et erreurs JavaScript non gérées ; type de l'erreur, message masqué (adresses e-mail, identifiants, jetons, adresses IP et paramètres d'adresse remplacés), pile d'appels sans variables ni lignes de code, version de l'application, système et modèle du téléphone. **Retiré** (`scrub.ts`) : compte, adresse IP, requête, miettes (désactivées), données libres, nom de l'appareil, langue, fuseau, étiquettes libres. **Coupé** : mesure de performance, sessions, captures d'écran, hiérarchie de vues, échecs de requêtes. Même limite que le serveur : ne jamais mettre de donnée de membre dans un message d'erreur.
+
+**Activer** (après les étapes 1 à 3 du serveur, qui valent aussi ici : compte en région UE, accord de traitement, politique de confidentialité complétée ; un projet « React Native » distinct du projet serveur) :
+
+1. Créer la variable dans l'environnement EAS « production » (`eas env:create`, visibilité « sensible » ou « texte » : une clé Sentry de projet n'est pas un secret de compte, mais elle ne va **jamais** dans le dépôt ni dans une conversation) : `EXPO_PUBLIC_SENTRY_DSN`. `npm run check:env` avertit si elle ne désigne pas la région UE.
+2. **Déclarations des stores** (`docs/release/02-declarations-stores.md`) : avant de publier une version ouverte, passer « Diagnostics » à **oui** côté Apple (Crash Data, lié à aucun compte, non utilisé pour le suivi) et « Infos et performances de l'application : journaux de plantage » à **oui** côté Google, et mentionner Sentry dans la politique de confidentialité. Fermé, rien n'est collecté : les déclarations restent « non ».
+3. Reconstruire l'application (une variable `EXPO_PUBLIC_*` est figée à la construction). Essai sur un build de développement : provoquer une erreur volontaire et vérifier dans Sentry qu'elle arrive sans compte ni adresse IP.
+4. **Piles lisibles** (facultatif, plus tard) : par défaut les piles de production sont celles de Hermes (illisibles). Le téléversement des cartes de sources exige `SENTRY_AUTH_TOKEN` et le plugin Expo de Sentry ; il n'est **pas** configuré (le plugin ferait échouer une construction sans jeton). À faire avec le propriétaire du compte Sentry.
+
+**Fermer** : vider `EXPO_PUBLIC_SENTRY_DSN` dans EAS et reconstruire (une application déjà installée garde sa clé jusqu'à sa mise à jour).

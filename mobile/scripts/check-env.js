@@ -17,6 +17,10 @@ const RECOMMENDED = [
   'EXPO_PUBLIC_REVENUECAT_ANDROID_KEY',
 ];
 
+// Même règle que src/observability/errorReporting.ts (région UE de Sentry seulement) : une clé autre laisse le suivi FERMÉ sans rien dire,
+// d'où l'avertissement ici. Facultative : absente, le suivi d'erreurs reste fermé, c'est le cas normal.
+const EU_SENTRY_DSN = /^https:\/\/[0-9a-f]{16,64}@[a-z0-9-]+\.ingest\.de\.sentry\.io\/\d+$/i;
+
 function isHttpsUrl(value) {
   return /^https:\/\/[^\s/]+\S*$/i.test(value);
 }
@@ -37,6 +41,9 @@ function checkEnv(env, options) {
   }
   for (const name of RECOMMENDED) {
     if (blank(name)) warnings.push(`${name} n'est pas définie`);
+  }
+  if (!blank('EXPO_PUBLIC_SENTRY_DSN') && !EU_SENTRY_DSN.test(String(env.EXPO_PUBLIC_SENTRY_DSN).trim())) {
+    warnings.push("EXPO_PUBLIC_SENTRY_DSN ne désigne pas la région UE de Sentry (hôte attendu : ….ingest.de.sentry.io) : le suivi d'erreurs restera fermé");
   }
   return options.production ? { errors, warnings } : { errors: [], warnings: [...errors, ...warnings] };
 }
