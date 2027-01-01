@@ -1,0 +1,8 @@
+# Parcours critiques de bout en bout (specs/010-mobile-app T080, docs/13-TEST-STRATEGY.md « Parcours critiques »).
+# À lancer avec le CLI Maestro sur un émulateur Android ou un simulateur iOS qui a l'application de développement, contre un backend local
+# rempli par le jeu de démonstration (scripts/dev-preview.ps1) : voir README.md. JAMAIS exécutés à ce jour (aucun émulateur sur le poste
+# de développement) : les identifiants de test (testID) viennent du code et des essais Playwright, leur enchaînement reste à valider.
+flows:
+  - "0*.yaml"
+excludeTags:
+  - destructif

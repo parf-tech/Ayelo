@@ -1,0 +1,25 @@
+# Parcours 3 : message envoyé sans réseau, puis reconnexion : un seul message, pas de doublon. Mode avion : Android seulement.
+appId: com.hco.ayelo
+---
+- runFlow:
+    file: _connexion.yaml
+- tapOn:
+    id: "tab-messages"
+- tapOn: "${PEER}.*"
+- tapOn:
+    id: "conversation-input"
+- setAirplaneMode: enabled
+- inputText: "Hors ligne Maestro"
+- tapOn:
+    id: "conversation-send"
+- setAirplaneMode: disabled
+- extendedWaitUntil:
+    visible: "Hors ligne Maestro"
+    timeout: 60000
+# Un seul exemplaire du message dans le fil.
+- assertVisible:
+    text: "Hors ligne Maestro"
+    index: 0
+- assertNotVisible:
+    text: "Hors ligne Maestro"
+    index: 1

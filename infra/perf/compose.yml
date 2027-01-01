@@ -24,6 +24,8 @@ services:
       - ./opcache.php:/srv/perf/opcache.php:ro
       - ./photo.php:/srv/perf/photo.php:ro
       - ./timing.php:/srv/perf/timing.php:ro
+      # Page d'état de FPM (banc seulement) : lue pendant chaque palier, voir run.sh (fpm_sampler) et resume_fpm.py.
+      - ${PERF_FPM_CONF:-./fpm-status.conf}:/usr/local/etc/php-fpm.d/zz-status.conf:ro
     # Même pool FPM et même plafond de mémoire qu'en production ; le processeur est borné pour laisser de la marge à la machine.
     deploy:
       resources:

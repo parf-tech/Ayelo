@@ -54,6 +54,18 @@ DB_PERSISTENT=true PERF_REFERENCE=/chemin/depot-avant PERF_LOAD=1 PERF_ROUNDS=2 
   bash infra/perf/run.sh /chemin/resultats 200000 500 1 45s
 ```
 
+## Relevés de PHP-FPM et du plafond de processeurs (depuis le 2027-01-01)
+
+Pendant chaque palier, `run.sh` relève la page d'état de PHP-FPM chaque seconde (page activée dans le banc seulement, `infra/perf/fpm-status.conf` ; jamais dans l'image de production) et la limitation du processeur du conteneur. Résultats : `fpm-<palier>.txt` (relevés bruts), `fpm-resume.txt` (`resume_fpm.py` : pic de processus actifs, **file d'attente devant FPM**, « max children reached »), `cpu-plafond.txt` (`nr_throttled` avant et après).
+
+Comparer deux réglages du pool FPM sur les mêmes données, en alternance A B A B (la machine partagée varie de ±50 % d'un passage à l'autre : une comparaison non alternée ne prouve rien) :
+
+```bash
+PERF_FPM_AB="12 10 18" DB_PERSISTENT=true PERF_SCALES="0.25 0.5" PERF_APP_CPUS=4 PERF_DB_CPUS=2 UPLOAD_PEAK=0   bash infra/perf/run.sh /chemin/resultats 200000 500 1 45s      # B = départ 12, libres 10 à 18 ; A = réglage de l'image
+```
+
+`comparaison-fpm.txt` : médiane des passages et **p95 de chaque passage** (lire ces derniers : l'écart entre deux passages du même réglage dépasse souvent l'écart entre réglages). Exemple et lecture : `docs/reviews/queue-lente-2027-01-01.md`. Le banc dure environ 40 minutes avec ces réglages et ralentit la production pendant ce temps ; le supprimer ensuite avec les images `grafana/k6` et `adobe/s3mock`.
+
 ## Connexions persistantes (`DB_PERSISTENT`)
 
 Fermées par défaut dans le code, **activées en production depuis le 2026-11-26**. Sans elles, chaque requête rouvre une connexion à PostgreSQL (chiffrement du mot de passe compris). Avec `DB_PERSISTENT=true`, chaque processus PHP-FPM garde la sienne.

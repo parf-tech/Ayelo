@@ -1,0 +1,18 @@
+# Parcours 2 : découverte puis premier message dans une conversation de démonstration (le match réciproque est déjà dans le jeu de
+# données : le créer exige deux comptes connectés en même temps, ce que Maestro ne fait pas). Variables : EMAIL, PASSWORD, PEER (prénom
+# de la conversation, « Karim » dans le jeu de démonstration).
+appId: com.hco.ayelo
+---
+- runFlow:
+    file: _connexion.yaml
+- assertVisible:
+    id: "swipe-card"
+- tapOn:
+    id: "tab-messages"
+- tapOn: "${PEER}.*"
+- tapOn:
+    id: "conversation-input"
+- inputText: "Bonjour, essai Maestro"
+- tapOn:
+    id: "conversation-send"
+- assertVisible: "Bonjour, essai Maestro"

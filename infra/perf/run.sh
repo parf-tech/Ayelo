@@ -27,6 +27,7 @@ fi
 
 WORK="$(mktemp -d)"
 export PERF_ENV="$WORK/perf.env" PERF_WORK="$WORK"
+export PERF_FPM_CONF="$WORK/fpm-status.conf"; cp fpm-status.conf "$PERF_FPM_CONF"
 dc() { docker compose -p ayelo-perf --env-file "$PERF_ENV" -f compose.yml "$@"; }
 SAMPLER=""
 cleanup() {
@@ -124,20 +125,64 @@ dc --profile load run --rm -T k6 run --quiet -e IDLE=1 /scripts/load.js > "$RESU
 grep -a -F "{ name:" "$RESULTS/idle.txt" || true
 dc exec -T app php /srv/perf/timing.php | tee "$RESULTS/sanitize-cost.txt"
 
+# Relevés de la page d'état de PHP-FPM (une fois par seconde) pendant un palier : file d'attente devant FPM, processus actifs.
+# Arrêt par fichier témoin : tuer le client « docker exec » laisserait la boucle tourner dans le conteneur.
+fpm_sampler() {
+  dc exec -T app sh -c 'rm -f /tmp/fpm-stop; while [ ! -e /tmp/fpm-stop ]; do echo "== $(date +%s)"; SCRIPT_NAME=/fpm-status SCRIPT_FILENAME=/fpm-status REQUEST_METHOD=GET cgi-fcgi -bind -connect 127.0.0.1:9000 2>/dev/null | grep -a -E "^(listen queue|max listen queue|idle processes|active processes|total processes|max active processes|max children reached|slow requests):"; sleep 1; done' > "$1" 2>/dev/null
+}
+# Limitation du processeur par le conteneur : « nr_throttled » qui monte pendant un palier = le plafond de processeurs est atteint.
+cpu_throttling() { dc exec -T app sh -c 'grep -E "^(nr_periods|nr_throttled|throttled_usec) " /sys/fs/cgroup/cpu.stat | tr "\n" " "' 2>/dev/null || true; }
+
 ( while true; do date -u +%H:%M:%S; docker stats --no-stream --format '{{.Name}} cpu={{.CPUPerc}} mem={{.MemUsage}}' $(docker ps -q --filter label=com.docker.compose.project=ayelo-perf) 2>/dev/null; sleep 15; done ) > "$RESULTS/stats.txt" &
 SAMPLER=$!
+# Variante du pool FPM, pour comparer deux réglages sur les MÊMES données et dans l'ordre alterné (la machine partagée varie de ±50 %
+# d'un passage à l'autre : seule une alternance A B A B le permet). PERF_FPM_AB="<départ> <libres min> <libres max>" donne le réglage B
+# (pm.start_servers, pm.min_spare_servers, pm.max_spare_servers) ; A reste celui de l'image. Le fichier monté (zz-status.conf) est
+# réécrit en place, puis FPM recharge sa configuration (USR2) et laisse le temps à son gestionnaire de lancer ses processus.
+fpm_variant() {
+  if [ "$1" = B ]; then
+    # shellcheck disable=SC2086
+    set -- $PERF_FPM_AB
+    printf '[www]\npm.status_path = /fpm-status\npm.start_servers = %s\npm.min_spare_servers = %s\npm.max_spare_servers = %s\n' "$1" "$2" "$3" > "$PERF_FPM_CONF"
+  else
+    cp fpm-status.conf "$PERF_FPM_CONF"
+  fi
+  dc exec -T app sh -c 'kill -USR2 1'
+  sleep 20
+  dc exec -T app sh -c 'SCRIPT_NAME=/fpm-status SCRIPT_FILENAME=/fpm-status REQUEST_METHOD=GET cgi-fcgi -bind -connect 127.0.0.1:9000 2>/dev/null | grep -a -E "^(idle|total) processes:" | tr "\n" " "' || true
+  echo
+}
+
 # Plusieurs paliers sur les mêmes données : PERF_SCALES="0.1 0.25 0.5" (sinon l'échelle donnée).
+VARIANTS="A"; [ -z "${PERF_FPM_AB:-}" ] || VARIANTS="A B A B"
 for scale in ${PERF_SCALES:-$SCALE}; do
+  idx=0
+  for variant in $VARIANTS; do
+  idx=$((idx + 1)); tag="$scale"
+  if [ -n "${PERF_FPM_AB:-}" ]; then
+    tag="$scale-$variant-$idx"
+    log "pool FPM : variante $variant ($([ "$variant" = B ] && echo "départ/libres min/libres max = $PERF_FPM_AB" || echo "réglage de l'image"))"
+    fpm_variant "$variant" | tee -a "$RESULTS/fpm-variantes.txt"
+  fi
   log "charge (échelle $scale, paliers de $STAGE, MEDIA_ASYNC_IMAGES=$ASYNC, DB_PERSISTENT=$PERSISTENT, pointe de dépôts ${UPLOAD_PEAK:-2}/s x échelle)"
   status=0; opened="$(sessions)"
-  dc --profile load run --rm -T k6 run --quiet -e SCALE="$scale" -e STAGE="$STAGE" -e UPLOAD="${UPLOAD_PEAK:-2}" --summary-export="/work/summary-$scale.json" /scripts/load.js > "$RESULTS/k6-$scale.txt" 2>&1 || status=$?
-  cp "$WORK/summary-$scale.json" "$RESULTS/" 2>/dev/null || true
-  grep -a -E "\{ name:|http_req_duration\.|checks_succeeded|dropped_iterations\.|http_req_failed\.|http_reqs\." "$RESULTS/k6-$scale.txt" | cut -c1-200 || true
-  grep -a -o "fin de d[^\"]*" "$RESULTS/k6-$scale.txt" | sed -E 's/[0-9a-f-]{36}/<id>/g' | cut -c1-200 | sort | uniq -c | sort -rn | head -3 || true
-  log "palier $scale terminé, code $status (99 = un objectif n'est pas atteint)"
+  fpm_sampler "$RESULTS/fpm-$tag.txt" & FPM_SAMPLER=$!
+  throttle_before="$(cpu_throttling)"
+  dc --profile load run --rm -T k6 run --quiet -e SCALE="$scale" -e STAGE="$STAGE" -e UPLOAD="${UPLOAD_PEAK:-2}" --summary-export="/work/summary-$tag.json" /scripts/load.js > "$RESULTS/k6-$tag.txt" 2>&1 || status=$?
+  throttle_after="$(cpu_throttling)"
+  dc exec -T app touch /tmp/fpm-stop >/dev/null 2>&1 || true
+  wait "$FPM_SAMPLER" 2>/dev/null || true
+  { echo "palier $tag, processeur du conteneur avant : $throttle_before"; echo "palier $tag, processeur du conteneur après : $throttle_after"; } | tee -a "$RESULTS/cpu-plafond.txt"
+  python3 -I resume_fpm.py "$RESULTS/fpm-$tag.txt" "${FPM_MAX_CHILDREN:-24}" 2>&1 | sed "s/^/FPM palier $tag : /" | tee -a "$RESULTS/fpm-resume.txt" || true
+  cp "$WORK/summary-$tag.json" "$RESULTS/" 2>/dev/null || true
+  grep -a -E "\{ name:|http_req_duration\.|checks_succeeded|dropped_iterations\.|http_req_failed\.|http_reqs\." "$RESULTS/k6-$tag.txt" | cut -c1-200 || true
+  grep -a -o "fin de d[^\"]*" "$RESULTS/k6-$tag.txt" | sed -E 's/[0-9a-f-]{36}/<id>/g' | cut -c1-200 | sort | uniq -c | sort -rn | head -3 || true
+  log "palier $tag terminé, code $status (99 = un objectif n'est pas atteint)"
   sleep 20
-  echo "échelle $scale : $(( $(sessions) - opened )) connexions PostgreSQL ouvertes (DB_PERSISTENT=$PERSISTENT)" | tee -a "$RESULTS/connexions.txt"
+  echo "palier $tag : $(( $(sessions) - opened )) connexions PostgreSQL ouvertes (DB_PERSISTENT=$PERSISTENT)" | tee -a "$RESULTS/connexions.txt"
+  done
 done
+if [ -n "${PERF_FPM_AB:-}" ]; then python3 -I resume_fpm_ab.py "$RESULTS" | tee "$RESULTS/comparaison-fpm.txt" || true; fi
 kill "$SAMPLER" 2>/dev/null || true; SAMPLER=""
 dc logs --no-log-prefix postgres 2>/dev/null | grep -E "duration: [0-9]+" | cut -c1-400 > "$RESULTS/slow-queries.txt" || true
 dc logs app worker reverb 2>/dev/null | grep -i -E "error|exception|critical" | cut -c1-300 | head -200 > "$RESULTS/errors.txt" || true
