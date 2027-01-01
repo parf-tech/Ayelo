@@ -1,6 +1,6 @@
 import React from 'react';
 import { Platform, Pressable, Switch, View } from 'react-native';
-import { borderWidth, MIN_TARGET, useTheme } from '../theme';
+import { borderWidth, MIN_TARGET, stateOpacity, useTheme } from '../theme';
 import { Icon, IconName } from './Icon';
 import { Text } from './Text';
 import { useFocusRing } from './hooks/useFocusRing';
@@ -36,7 +36,7 @@ export function SwitchRow({ label, description, value, onValueChange, disabled =
       onFocus={handlers.onFocus}
       onBlur={handlers.onBlur}
       testID={testID ? `${testID}-row` : undefined}
-      style={[
+      style={({ pressed }) => [
         {
           flexDirection: 'row',
           alignItems: 'center',
@@ -45,6 +45,7 @@ export function SwitchRow({ label, description, value, onValueChange, disabled =
           gap: space[3],
           borderBottomWidth: divider ? borderWidth.hairline : 0,
           borderBottomColor: colors.border,
+          opacity: pressed && !disabled ? stateOpacity.pressed : 1,
         },
         ringStyle,
       ]}

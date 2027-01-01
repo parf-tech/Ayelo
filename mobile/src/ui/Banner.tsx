@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { Pressable, StyleProp, View, ViewStyle } from 'react-native';
 import { useI18n } from '../i18n';
-import { borderWidth, iconSize, MIN_TARGET, useTheme } from '../theme';
+import { borderWidth, iconSize, MIN_TARGET, stateOpacity, useTheme } from '../theme';
 import type { ColorTokens } from '../theme/tokens';
 import { announce } from './a11y/announce';
 import { Icon, IconName } from './Icon';
@@ -69,7 +69,17 @@ function BannerAction({ label, onPress }: { label: string; onPress: () => void }
       onPress={onPress}
       onFocus={handlers.onFocus}
       onBlur={handlers.onBlur}
-      style={[{ minHeight: MIN_TARGET, minWidth: MIN_TARGET, justifyContent: 'center', alignSelf: 'flex-start', paddingRight: space[2] }, ringStyle]}
+      style={({ pressed }) => [
+        {
+          minHeight: MIN_TARGET,
+          minWidth: MIN_TARGET,
+          justifyContent: 'center',
+          alignSelf: 'flex-start',
+          paddingRight: space[2],
+          opacity: pressed ? stateOpacity.pressed : 1,
+        },
+        ringStyle,
+      ]}
     >
       <Text variant="bodyStrong" tone="primary">
         {label}

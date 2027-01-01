@@ -1,5 +1,5 @@
 import React from 'react';
-import { I18nManager, Pressable, View } from 'react-native';
+import { I18nManager, Pressable, StyleProp, View, ViewStyle } from 'react-native';
 import { borderWidth, MIN_TARGET, radius, stateOpacity, useTheme } from '../theme';
 import { Icon } from './Icon';
 import { Text } from './Text';
@@ -13,6 +13,8 @@ export type ListRowProps = {
   description?: string;
   value?: string;
   onPress?: () => void;
+  /** Ligne cliquable inerte : opacité du jeton, état d'accessibilité `disabled`, appui ignoré. Sans effet sur une ligne statique. */
+  disabled?: boolean;
   tone?: 'default' | 'danger';
   /** Élément à gauche (avatar). */
   leading?: React.ReactNode;
@@ -22,6 +24,8 @@ export type ListRowProps = {
   trailingBelow?: boolean;
   accessibilityLabel?: string;
   testID?: string;
+  /** Fusionné en dernier sur la carte : permet par exemple de retirer la marge basse par défaut (`marginBottom: 0`). */
+  style?: StyleProp<ViewStyle>;
 };
 
 /** Ligne de liste en carte arrondie (réglages, conversations) : hauteur >= 56, chevron `ChevronRight` si cliquable. */
@@ -30,12 +34,14 @@ export function ListRow({
   description,
   value,
   onPress,
+  disabled = false,
   tone = 'default',
   leading,
   trailing,
   trailingBelow = false,
   accessibilityLabel,
   testID,
+  style,
 }: ListRowProps) {
   const { colors, space } = useTheme();
   const { handlers, ringStyle } = useFocusRing();
@@ -101,7 +107,7 @@ export function ListRow({
         testID={testID}
         accessible={grouped}
         accessibilityLabel={grouped ? accessibilityLabel : undefined}
-        style={card}
+        style={[card, style]}
       >
         {body}
       </View>
@@ -112,10 +118,17 @@ export function ListRow({
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? (description ? `${label}. ${description}` : label)}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
       onPress={onPress}
       onFocus={handlers.onFocus}
       onBlur={handlers.onBlur}
-      style={({ pressed }) => [card, { opacity: pressed ? stateOpacity.pressed : 1 }, ringStyle]}
+      style={({ pressed }) => [
+        card,
+        { opacity: disabled ? stateOpacity.disabled : pressed ? stateOpacity.pressed : 1 },
+        ringStyle,
+        style,
+      ]}
     >
       {body}
     </Pressable>
