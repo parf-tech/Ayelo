@@ -1,0 +1,54 @@
+# Parcours 1 (début) : inscription, contrôle d'âge. L'inscription complète exige de cliquer le lien reçu par e-mail : hors de portée de Maestro
+# seul (à compléter avec un mini-serveur de courrier d'essai). Ici : date impossible refusée, mineur refusé, date valable acceptée.
+appId: com.hco.ayelo
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "welcome-create-account"
+- assertVisible: "Votre date de naissance"
+# Date qui n'existe pas : message d'erreur, bouton désactivé.
+- tapOn:
+    id: "birthdate-day"
+- inputText: "31"
+- tapOn:
+    id: "birthdate-month"
+- inputText: "2"
+- tapOn:
+    id: "birthdate-year"
+- inputText: "1990"
+- hideKeyboard
+- assertVisible: "Cette date n'existe pas."
+# Mineur : refus terminal.
+- tapOn:
+    id: "birthdate-year"
+- eraseText: 4
+- inputText: "2015"
+- hideKeyboard
+- tapOn:
+    id: "birthdate-continue"
+- extendedWaitUntil:
+    visible:
+      id: "age-refused-close"
+    timeout: 30000
+- tapOn:
+    id: "age-refused-close"
+- assertVisible:
+    id: "welcome-create-account"
+# Date valable : on passe à l'écran suivant.
+- tapOn:
+    id: "welcome-create-account"
+- tapOn:
+    id: "birthdate-day"
+- inputText: "10"
+- tapOn:
+    id: "birthdate-month"
+- inputText: "5"
+- tapOn:
+    id: "birthdate-year"
+- inputText: "1990"
+- hideKeyboard
+- tapOn:
+    id: "birthdate-continue"
+- assertNotVisible:
+    id: "age-refused-close"

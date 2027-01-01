@@ -1,0 +1,27 @@
+# Parcours 5 : signaler un profil depuis sa fiche (motif obligatoire, détails facultatifs). Le signalement est enregistré : le jeu de
+# démonstration garde une ligne de plus dans la file de modération.
+appId: com.hco.ayelo
+---
+- runFlow:
+    file: _connexion.yaml
+- tapOn:
+    id: "swipe-card"
+- extendedWaitUntil:
+    visible:
+      id: "profile-detail"
+    timeout: 40000
+- tapOn:
+    id: "detail-menu"
+- tapOn:
+    id: "detail-report"
+- assertVisible:
+    id: "report-choose"
+- tapOn:
+    id: "report-harassment"
+- tapOn:
+    id: "report-details"
+- inputText: "Essai Maestro"
+- hideKeyboard
+- tapOn:
+    id: "report-send"
+- assertVisible: "Merci, votre signalement a été reçu."

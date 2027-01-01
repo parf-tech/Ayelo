@@ -1,0 +1,44 @@
+# Parcours 8 : suppression de compte. Tag « destructif » : le compte est mis en suppression (30 jours) ; À N'UTILISER QU'AVEC UN COMPTE
+# JETABLE (variables DELETE_EMAIL, DELETE_PASSWORD), jamais le membre de démonstration. Exclu de la série par défaut (config.yaml).
+appId: com.hco.ayelo
+tags:
+  - destructif
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "welcome-sign-in"
+- tapOn:
+    id: "auth-email"
+- inputText: ${DELETE_EMAIL}
+- tapOn:
+    id: "auth-password"
+- inputText: ${DELETE_PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: "auth-submit"
+- extendedWaitUntil:
+    visible:
+      id: "tab-profile"
+    timeout: 60000
+- tapOn:
+    id: "tab-profile"
+- tapOn:
+    id: "profile-settings"
+- scrollUntilVisible:
+    element:
+      id: "settings-delete"
+- tapOn:
+    id: "settings-delete"
+- assertVisible: "Supprimer mon compte"
+- tapOn:
+    id: "delete-password"
+- inputText: ${DELETE_PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: "delete-confirm"
+# Retour à l'accueil : la session est fermée ; une reconnexion est refusée (compte en suppression).
+- extendedWaitUntil:
+    visible:
+      id: "welcome-sign-in"
+    timeout: 40000

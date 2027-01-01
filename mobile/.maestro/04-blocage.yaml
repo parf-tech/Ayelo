@@ -1,0 +1,25 @@
+# Parcours 4 : bloquer une personne depuis sa fiche. Tag « destructif » : le blocage change le jeu de démonstration (à débloquer ensuite
+# dans Paramètres > Personnes bloquées) ; exclu de la série par défaut (config.yaml), à lancer explicitement.
+appId: com.hco.ayelo
+tags:
+  - destructif
+---
+- runFlow:
+    file: _connexion.yaml
+- tapOn:
+    id: "swipe-card"
+- extendedWaitUntil:
+    visible:
+      id: "profile-detail"
+    timeout: 40000
+- tapOn:
+    id: "detail-menu"
+- tapOn:
+    id: "detail-block"
+- tapOn:
+    id: "detail-block-confirm"
+# Retour à la découverte : la fiche n'est plus accessible.
+- extendedWaitUntil:
+    visible:
+      id: "tab-discover"
+    timeout: 40000
