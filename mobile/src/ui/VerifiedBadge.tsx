@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { fontWeight, MIN_TARGET, useTheme } from '../theme';
+import { fontWeight, MIN_TARGET, stateOpacity, useTheme } from '../theme';
 import { announce } from './a11y/announce';
 import { Icon } from './Icon';
 import { Text } from './Text';
@@ -35,7 +35,17 @@ export function VerifiedBadge({ label, explanation, hint, testID }: VerifiedBadg
         }}
         onFocus={handlers.onFocus}
         onBlur={handlers.onBlur}
-        style={[{ minHeight: MIN_TARGET, flexDirection: 'row', alignItems: 'center', gap: space[1], alignSelf: 'flex-start' }, ringStyle]}
+        style={({ pressed }) => [
+          {
+            minHeight: MIN_TARGET,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: space[1],
+            alignSelf: 'flex-start',
+            opacity: pressed ? stateOpacity.pressed : 1,
+          },
+          ringStyle,
+        ]}
       >
         <Icon name="BadgeCheck" size="sm" tone="verified" testID={testID ? `${testID}-icon` : undefined} />
         <Text variant="caption" tone="verified" style={{ fontWeight: fontWeight.bold }}>
