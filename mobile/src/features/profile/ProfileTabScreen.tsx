@@ -40,6 +40,7 @@ export function ProfileTabScreen() {
   };
 
   const hasApprovedPhoto = profile?.media.some((m) => m.kind === 'profile_photo' && m.status === 'approved') ?? false;
+  const hasRejectedPhoto = profile?.media.some((m) => m.kind === 'profile_photo' && m.status === 'rejected') ?? false;
 
   return (
     <ScreenContainer scroll testID="screen-profile-tab">
@@ -94,6 +95,16 @@ export function ProfileTabScreen() {
                   {t('profileTab.premiumActive')}
                 </Text>
               </View>
+            ) : null}
+            {hasRejectedPhoto ? (
+              <Banner
+                testID="profile-photo-rejected"
+                variant="warning"
+                message={t('profileTab.photoRejected')}
+                actionLabel={t('profileTab.photoRejected.action')}
+                onAction={go('/profile-edit')}
+                style={{ alignSelf: 'stretch' }}
+              />
             ) : null}
             {!hasApprovedPhoto || !profile.is_visible ? (
               <Banner testID="profile-not-visible" variant="info" message={t('profileTab.notVisible')} style={{ alignSelf: 'stretch' }} />

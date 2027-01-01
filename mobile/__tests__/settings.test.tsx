@@ -615,6 +615,21 @@ describe('S59 / S60 Mon profil', () => {
     expect(await screen.findByTestId('profile-not-visible')).toBeOnTheScreen();
   });
 
+  it('photo refusée : bandeau sur le profil avec accès aux photos, et rien sinon', async () => {
+    installFakeApi({ 'GET /me': [200, meFixture({ profile: selfProfile({ media: [media('p', 0, 'approved'), media('r', 1, 'rejected', null)] }) })] });
+    await renderShell(<ProfileTabScreen />);
+    expect(await screen.findByTestId('profile-photo-rejected')).toHaveTextContent(/Une de vos photos a été refusée/);
+    await user().press(screen.getByText('Modifier mes photos'));
+    expect(router.push).toHaveBeenCalledWith('/profile-edit');
+  });
+
+  it('aucune photo refusée : pas de bandeau', async () => {
+    installFakeApi({ 'GET /me': [200, meFixture({ profile: selfProfile({ media: [media('p', 0, 'approved')] }) })] });
+    await renderShell(<ProfileTabScreen />);
+    await screen.findByTestId('profile-name');
+    expect(screen.queryByTestId('profile-photo-rejected')).toBeNull();
+  });
+
   it('édition : seuls les champs modifiés sont envoyés (PUT /me/profile)', async () => {
     const fake = installFakeApi({
       'GET /me': [200, ME],
