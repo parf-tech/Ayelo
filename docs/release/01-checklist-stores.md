@@ -21,7 +21,7 @@ Légende : [x] prouvé | [~] écrit, non vérifié | [ ] à faire
 
 ## Âge et classification
 - [x] Âge minimal 18 ans contrôlé avant la création du compte (déclaratif)
-- [ ] Questionnaire de classification d'âge rempli (contenu de rencontres, UGC, achats)
+- [~] Questionnaire de classification d'âge : réponses proposées, classement le plus élevé attendu (`02-declarations-stores.md`, § 5) ; à remplir par le propriétaire
 - [ ] Mentions de vigilance pour mineurs : aucun service aux mineurs
 
 ## Comptes et suppression
@@ -29,7 +29,7 @@ Légende : [x] prouvé | [~] écrit, non vérifié | [ ] à faire
 - [x] Demande de suppression depuis le web — API ; [ ] page web publique à publier
 - [ ] URL de suppression déclarée dans la fiche Google Play (à vérifier)
 - [ ] Révocation des jetons « Se connecter avec Apple » à la suppression (à vérifier ; non implémentée)
-- [x] « Se connecter avec Apple » proposé en même temps que Google (règle Apple : à vérifier)
+- [~] Aucune connexion Google ni Apple dans l'application (ni bouton ni paquet) : la règle d'Apple sur « Se connecter avec Apple » ne s'applique pas tant que c'est vrai ; à revérifier si l'une est ajoutée (`02-declarations-stores.md`, § 1)
 
 ## Achats intégrés
 - [ ] Produits créés et approuvés : `premium_1m`, `premium_3m`, `premium_12m`, `conversation_1`, `conversation_5`, `conversation_10`
@@ -39,9 +39,9 @@ Légende : [x] prouvé | [~] écrit, non vérifié | [ ] à faire
 
 ## Confidentialité
 - [ ] Politique de confidentialité publiée (validée juridiquement : `docs/legal/`)
-- [ ] Étiquettes de confidentialité Apple (données collectées : contact, contenu utilisateur, identifiants, usage, achats, position si activée)
-- [ ] Section « sécurité des données » Google Play
-- [ ] Textes d'autorisation (caméra, micro, photos, notifications, localisation si utilisée)
+- [~] Étiquettes de confidentialité Apple : brouillon (`02-declarations-stores.md`, § 3) ; données sensibles et ville **à décider** avec un juriste
+- [~] Section « sécurité des données » Google Play : brouillon (`02-declarations-stores.md`, § 4) ; relire les catégories de RevenueCat
+- [~] Textes d'autorisation : relus (`02-declarations-stores.md`, § 6) ; **le micro cite des appels qui n'existent pas** : à décider avant soumission
 
 ## Appels
 - [ ] Prototype D0 validé sur iPhone et Android réels (`specs/008-calls`)
@@ -51,8 +51,8 @@ Légende : [x] prouvé | [~] écrit, non vérifié | [ ] à faire
 ## Fiche
 - [ ] Nom définitif (recherche d'antériorité professionnelle) ; domaine
 - [ ] Captures d'écran (jamais de captures de l'application originale ni de ses images)
-- [ ] Description et mots-clés en français et en anglais
-- [ ] Identifiants de test pour la revue (compte de démonstration, sans données réelles)
+- [~] Description et mots-clés en français et en anglais : brouillons (`02-declarations-stores.md`, § 8), nom sous réserve de la condition n° 16
+- [ ] Identifiants de test pour la revue (compte de démonstration, sans données réelles) : contenu prévu (`02-declarations-stores.md`, § 9), comptes à créer
 
 ## Pistes et déploiement
 - [ ] TestFlight (interne) puis Google Play test interne puis **test fermé** (12 testeurs, 14 jours) puis production
