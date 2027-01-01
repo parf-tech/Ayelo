@@ -6,6 +6,8 @@ export const settingsEn = {
   'profileTab.settings': 'Settings',
   'profileTab.credits': '“Conversation” credits: {count}',
   'profileTab.premiumActive': 'Premium active',
+  'profileTab.photoRejected': 'One of your photos was refused by moderation. Replace it in your photos.',
+  'profileTab.photoRejected.action': 'Edit my photos',
   'profileTab.notVisible': 'Your profile is not visible: add a photo and wait for it to be approved.',
   'profileTab.noProfile': 'Your profile has not been created yet.',
   'profileTab.noProfile.action': 'Complete my profile',

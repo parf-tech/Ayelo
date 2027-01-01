@@ -1231,7 +1231,7 @@ export interface operations {
                                 kind: "profile_photo" | "profile_video";
                                 position: number;
                                 /** @enum {string|null} */
-                                status: "pending_upload" | "processing" | "approved" | null;
+                                status: "pending_upload" | "processing" | "approved" | "rejected" | null;
                                 url: string | null;
                             }[];
                             is_visible: boolean;
@@ -2078,7 +2078,7 @@ export interface operations {
                                     kind: "profile_photo" | "profile_video";
                                     position: number;
                                     /** @enum {string|null} */
-                                    status: "pending_upload" | "processing" | "approved" | null;
+                                    status: "pending_upload" | "processing" | "approved" | "rejected" | null;
                                     url: string | null;
                                 }[];
                                 last_seen_at?: string | null;
@@ -2339,7 +2339,7 @@ export interface operations {
                                 kind: "profile_photo" | "profile_video";
                                 position: number;
                                 /** @enum {string|null} */
-                                status: "pending_upload" | "processing" | "approved" | null;
+                                status: "pending_upload" | "processing" | "approved" | "rejected" | null;
                                 url: string | null;
                             }[];
                             last_seen_at?: string | null;
@@ -2625,7 +2625,7 @@ export interface operations {
                                     kind: "profile_photo" | "profile_video";
                                     position: number;
                                     /** @enum {string|null} */
-                                    status: "pending_upload" | "processing" | "approved" | null;
+                                    status: "pending_upload" | "processing" | "approved" | "rejected" | null;
                                     url: string | null;
                                 }[];
                                 last_seen_at?: string | null;
@@ -3358,7 +3358,7 @@ export interface operations {
                                 kind: "profile_photo" | "profile_video";
                                 position: number;
                                 /** @enum {string|null} */
-                                status: "pending_upload" | "processing" | "approved" | null;
+                                status: "pending_upload" | "processing" | "approved" | "rejected" | null;
                                 url: string | null;
                             }[];
                             is_visible: boolean;
@@ -3407,7 +3407,7 @@ export interface operations {
                                 kind: "profile_photo" | "profile_video";
                                 position: number;
                                 /** @enum {string|null} */
-                                status: "pending_upload" | "processing" | "approved" | null;
+                                status: "pending_upload" | "processing" | "approved" | "rejected" | null;
                                 url: string | null;
                             }[];
                             is_visible: boolean;
@@ -3477,7 +3477,7 @@ export interface operations {
                                 kind: "profile_photo" | "profile_video";
                                 position: number;
                                 /** @enum {string|null} */
-                                status: "pending_upload" | "processing" | "approved" | null;
+                                status: "pending_upload" | "processing" | "approved" | "rejected" | null;
                                 url: string | null;
                             }[];
                             is_visible: boolean;
@@ -3573,7 +3573,7 @@ export interface operations {
                             kind: "profile_photo" | "profile_video";
                             position: number;
                             /** @enum {string|null} */
-                            status: "pending_upload" | "processing" | "approved" | null;
+                            status: "pending_upload" | "processing" | "approved" | "rejected" | null;
                             url: string | null;
                         }[];
                         last_seen_at?: string | null;

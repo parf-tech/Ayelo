@@ -20,7 +20,7 @@ class ProfilePresenter
      *
      * @return array<string, mixed>
      *
-     * @scramble-return array{id: string, email: string|null, email_verified: bool, locale: 'fr'|'en', age: int, profile: array{user_id: string, display_name: string, age: int, gender: 'man'|'woman'|'other', origin_country: string, residence_country: string, city: string|null, bio: string|null, intent: 'marriage'|'long_lasting_love'|'flirt'|'friendship'|'lets_find_out', verified: bool, media: list<array{id: string, kind: 'profile_photo'|'profile_video', position: int, status: 'pending_upload'|'processing'|'approved'|null, url: string|null}>, is_visible: bool, hide_distance: bool, hide_last_seen: bool, verification_status: 'none'|'pending'|'verified'|'rejected'}|null, credits: array{conversation: int, proposal: int, coin: int}, premium: bool}
+     * @scramble-return array{id: string, email: string|null, email_verified: bool, locale: 'fr'|'en', age: int, profile: array{user_id: string, display_name: string, age: int, gender: 'man'|'woman'|'other', origin_country: string, residence_country: string, city: string|null, bio: string|null, intent: 'marriage'|'long_lasting_love'|'flirt'|'friendship'|'lets_find_out', verified: bool, media: list<array{id: string, kind: 'profile_photo'|'profile_video', position: int, status: 'pending_upload'|'processing'|'approved'|'rejected'|null, url: string|null}>, is_visible: bool, hide_distance: bool, hide_last_seen: bool, verification_status: 'none'|'pending'|'verified'|'rejected'}|null, credits: array{conversation: int, proposal: int, coin: int}, premium: bool}
      */
     public function self(User $user, ?Profile $profile): array
     {
@@ -46,7 +46,7 @@ class ProfilePresenter
      *
      * @return array<string, mixed>
      *
-     * @scramble-return array{user_id: string, display_name: string, age: int, gender: 'man'|'woman'|'other', origin_country: string, residence_country: string, city: string|null, bio: string|null, intent: 'marriage'|'long_lasting_love'|'flirt'|'friendship'|'lets_find_out', verified: bool, media: list<array{id: string, kind: 'profile_photo'|'profile_video', position: int, status: 'pending_upload'|'processing'|'approved'|null, url: string|null}>, last_seen_at?: string|null, online?: bool}
+     * @scramble-return array{user_id: string, display_name: string, age: int, gender: 'man'|'woman'|'other', origin_country: string, residence_country: string, city: string|null, bio: string|null, intent: 'marriage'|'long_lasting_love'|'flirt'|'friendship'|'lets_find_out', verified: bool, media: list<array{id: string, kind: 'profile_photo'|'profile_video', position: int, status: 'pending_upload'|'processing'|'approved'|'rejected'|null, url: string|null}>, last_seen_at?: string|null, online?: bool}
      */
     public function public(Profile $profile): array
     {
@@ -94,7 +94,11 @@ class ProfilePresenter
             ->whereIn('user_id', $userIds)
             ->whereIn('kind', ['profile_photo', 'profile_video'])
             ->when(! $owner, fn ($q) => $q->where('status', 'approved'))
-            ->when($owner, fn ($q) => $q->whereIn('status', ['pending_upload', 'transcoding', 'processing', 'approved']))
+            // Le propriétaire voit aussi ses médias refusés (sans adresse ni motif) pendant `media.rejected_visible_days` jours, pour
+            // apprendre le refus et remplacer la photo ; il les supprime quand il veut (DELETE /media/{id}).
+            ->when($owner, fn ($q) => $q->where(fn ($w) => $w
+                ->whereIn('status', ['pending_upload', 'transcoding', 'processing', 'approved'])
+                ->orWhere(fn ($r) => $r->where('status', 'rejected')->where('updated_at', '>', now()->subDays((int) config('media.rejected_visible_days', 30))))))
             ->orderBy('kind')->orderBy('position')
             ->get(['id', 'user_id', 'kind', 'status', 'position', 'storage_key'])
             ->groupBy('user_id');
@@ -123,7 +127,7 @@ class ProfilePresenter
                 'position' => $m->position,
                 // « transcoding » est un état interne (fichier pas encore ré-encodé, jamais servi) : le client voit « processing ».
                 'status' => $owner ? ($m->status === 'transcoding' ? 'processing' : $m->status) : null,
-                'url' => ($owner || $m->status === 'approved') && ! in_array($m->status, ['pending_upload', 'transcoding'], true)
+                'url' => ($owner || $m->status === 'approved') && ! in_array($m->status, ['pending_upload', 'transcoding', 'rejected'], true)
                     ? $this->storage->temporaryUrl($m->storage_key, (int) config('media.read_ttl_minutes')) : null,
             ])->values()->all(),
         ];

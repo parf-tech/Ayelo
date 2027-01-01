@@ -288,6 +288,7 @@
                                                                     "pending_upload",
                                                                     "processing",
                                                                     "approved",
+                                                                    "rejected",
                                                                     null
                                                                 ]
                                                             },
@@ -2071,6 +2072,7 @@
                                                                                 "pending_upload",
                                                                                 "processing",
                                                                                 "approved",
+                                                                                "rejected",
                                                                                 null
                                                                             ]
                                                                         },
@@ -2770,6 +2772,7 @@
                                                                         "pending_upload",
                                                                         "processing",
                                                                         "approved",
+                                                                        "rejected",
                                                                         null
                                                                     ]
                                                                 },
@@ -3374,6 +3377,7 @@
                                                                                 "pending_upload",
                                                                                 "processing",
                                                                                 "approved",
+                                                                                "rejected",
                                                                                 null
                                                                             ]
                                                                         },
@@ -5126,6 +5130,7 @@
                                                                     "pending_upload",
                                                                     "processing",
                                                                     "approved",
+                                                                    "rejected",
                                                                     null
                                                                 ]
                                                             },
@@ -5329,6 +5334,7 @@
                                                                     "pending_upload",
                                                                     "processing",
                                                                     "approved",
+                                                                    "rejected",
                                                                     null
                                                                 ]
                                                             },
@@ -5568,6 +5574,7 @@
                                                                     "pending_upload",
                                                                     "processing",
                                                                     "approved",
+                                                                    "rejected",
                                                                     null
                                                                 ]
                                                             },
@@ -5955,6 +5962,7 @@
                                                             "pending_upload",
                                                             "processing",
                                                             "approved",
+                                                            "rejected",
                                                             null
                                                         ]
                                                     },

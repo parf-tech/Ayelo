@@ -86,6 +86,20 @@ describe('pushDestination (données du serveur, jamais fiables)', () => {
     expect(pushDestination(message(CONV))).toBe(`/conversation/${CONV}`);
   });
 
+  it('une décision sur une photo ou une vidéo de profil mène à l’onglet Profil', () => {
+    expect(pushDestination({ type: 'profile_media', kind: 'profile_photo' })).toBe('/profile');
+    expect(pushDestination({ type: 'profile_media', kind: 'profile_video' })).toBe('/profile');
+  });
+
+  it.each([
+    ['type de média inconnu', { type: 'profile_media', kind: 'verification_selfie' }],
+    ['type de média absent', { type: 'profile_media' }],
+    ['type de média numérique', { type: 'profile_media', kind: 7 }],
+    ['chemin glissé dans le type de média', { type: 'profile_media', kind: '../settings/delete-account' }],
+  ])('profil : %s : ignoré', (_label, data) => {
+    expect(pushDestination(data)).toBeNull();
+  });
+
   it.each([
     ['identifiant manquant', { type: 'message' }],
     ['identifiant numérique', message(12345678)],

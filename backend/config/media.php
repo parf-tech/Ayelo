@@ -35,6 +35,10 @@ return [
     'sign_upload_headers' => (bool) env('MEDIA_SIGN_UPLOAD_HEADERS', false),
     'read_ttl_minutes' => 10,
 
+    // Durée pendant laquelle une photo ou une vidéo de profil refusée reste visible de son propriétaire (`GET /me`, statut `rejected`),
+    // le temps de la remplacer. Passé ce délai, elle n'est plus listée ; le fichier, lui, est déjà supprimé au refus.
+    'rejected_visible_days' => (int) env('MEDIA_REJECTED_VISIBLE_DAYS', 30),
+
     // Tant qu'aucun prestataire de modération n'est branché (ADR 005), tout média passe en file de revue humaine.
     // true uniquement en développement local.
     'auto_approve' => (bool) env('MEDIA_AUTO_APPROVE', false),

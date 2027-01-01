@@ -1,5 +1,8 @@
 import { sanitizeIncomingUrl } from '../navigation/deepLinks';
 
+/** Types de média de profil annoncés par le serveur (`MediaDecisionNotifier`) ; tout autre type est ignoré. */
+const PROFILE_MEDIA_KINDS: readonly string[] = ['profile_photo', 'profile_video'];
+
 /**
  * Destination interne d'une notification, d'après son `data` (identifiants seulement, jamais de texte de message).
  * Le `data` vient du réseau : rien n'est supposé. Le chemin est construit puis validé par la liste blanche des liens
@@ -11,7 +14,12 @@ import { sanitizeIncomingUrl } from '../navigation/deepLinks';
  */
 export function pushDestination(data: unknown): string | null {
   if (typeof data !== 'object' || data === null || Array.isArray(data)) return null;
-  const { type, conversation_id: conversationId } = data as Record<string, unknown>;
+  const { type, conversation_id: conversationId, kind } = data as Record<string, unknown>;
+  // Décision de modération sur une photo ou une vidéo de profil : l'onglet Profil montre la tuile « refusée » (ou la photo approuvée).
+  // Route fixe : seul le type de média, borné à deux valeurs, est lu ; rien du réseau n'entre dans le chemin.
+  if (type === 'profile_media') {
+    return typeof kind === 'string' && PROFILE_MEDIA_KINDS.includes(kind) ? sanitizeIncomingUrl('/profile') : null;
+  }
   if (type !== 'message' || typeof conversationId !== 'string') return null;
   return sanitizeIncomingUrl(`/conversation/${encodeURIComponent(conversationId)}`);
 }

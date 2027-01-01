@@ -36,13 +36,10 @@ export function PhotosManager({ onChange }: Props) {
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [nextKey, setNextKey] = useState(1);
 
-  const photos = useMemo<ProfileMedia[]>(
-    () =>
-      (me.data?.profile?.media ?? [])
-        .filter((m) => m.kind === 'profile_photo')
-        .sort((a, b) => a.position - b.position),
-    [me.data],
-  );
+  const allPhotos = useMemo<ProfileMedia[]>(() => (me.data?.profile?.media ?? []).filter((m) => m.kind === 'profile_photo'), [me.data]);
+  // Les photos refusées ne comptent ni dans le décompte, ni dans l'ordre d'affichage, ni pour « Continuer » : elles ont leur tuile.
+  const photos = useMemo<ProfileMedia[]>(() => allPhotos.filter((m) => m.status !== 'rejected').sort((a, b) => a.position - b.position), [allPhotos]);
+  const rejected = useMemo<ProfileMedia[]>(() => allPhotos.filter((m) => m.status === 'rejected'), [allPhotos]);
 
   const total = photos.length + uploads.filter((u) => u.status === 'uploading').length;
 
@@ -160,12 +157,45 @@ export function PhotosManager({ onChange }: Props) {
         status={me.status}
         error={me.error}
         onRetry={() => void me.reload()}
-        empty={photos.length === 0 && uploads.length === 0}
+        empty={photos.length === 0 && uploads.length === 0 && rejected.length === 0}
         emptyTitle={t('photos.empty')}
         skeletonRows={2}
         testID="photos"
       >
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: space[3] }}>
+          {rejected.map((photo) => (
+            <View key={photo.id} testID={`photo-rejected-${photo.id}`} style={{ width: tileWidth, gap: space[1] }}>
+              <View
+                style={{
+                  aspectRatio: PHOTO_ASPECT_RATIO,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  borderRadius: radius.md,
+                  borderWidth: borderWidth.hairline,
+                  borderColor: colors.danger,
+                  backgroundColor: colors.skeleton,
+                }}
+              >
+                <Icon name="CircleX" size="xl" tone="danger" />
+              </View>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[1], paddingHorizontal: space[1] }}>
+                <Icon name="TriangleAlert" size="sm" tone="danger" />
+                <Text variant="bodySmallMedium" tone="danger" style={{ flexShrink: 1 }} testID={`photo-rejected-status-${photo.id}`}>
+                  {t('photos.status.rejected')}
+                </Text>
+              </View>
+              <Text variant="bodySmall" tone="textMuted" style={{ paddingHorizontal: space[1] }} testID={`photo-rejected-note-${photo.id}`}>
+                {t('photos.rejected.note')}
+              </Text>
+              <Button
+                testID={`photo-rejected-remove-${photo.id}`}
+                variant="secondary"
+                label={t('photos.rejected.remove')}
+                accessibilityLabel={t('photos.rejected.removeLabel')}
+                onPress={() => void remove(photo.id)}
+              />
+            </View>
+          ))}
           {photos.map((photo, index) => (
             <View
               key={photo.id}

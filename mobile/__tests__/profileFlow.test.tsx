@@ -192,6 +192,55 @@ describe('S06 Photos', () => {
     expect(router.push).toHaveBeenCalledWith('/onboarding/preferences');
   });
 
+  describe('photo refusée par la modération', () => {
+    const withRejected = (...others: ReturnType<typeof media>[]) =>
+      meFixture({ profile: selfProfile({ media: [...others, media('r1', 0, 'rejected', null)] }) });
+
+    it('tuile « Refusée » avec explication, hors du décompte, sans déplacement', async () => {
+      installFakeApi({ 'GET /me': [200, withRejected(media('p1', 0, 'approved'), media('p2', 1, 'processing'))] });
+      await renderApp(<PhotosScreen />);
+      expect(await screen.findByTestId('photo-rejected-r1')).toBeOnTheScreen();
+      expect(screen.getByTestId('photo-rejected-note-r1')).toHaveTextContent(/La modération n’a pas accepté cette photo/);
+      expect(screen.getByTestId('photos-count')).toHaveTextContent('2 sur 6 photos');
+      // Ni flèches ni rang : la photo refusée ne fait pas partie de l'ordre d'affichage.
+      expect(screen.queryByTestId('photo-up-2')).toBeNull();
+      expect(screen.queryByTestId('photo-r1')).toBeNull();
+    });
+
+    it('une photo refusée ne suffit pas à continuer', async () => {
+      installFakeApi({ 'GET /me': [200, withRejected()] });
+      await renderApp(<PhotosScreen />);
+      await screen.findByTestId('photo-rejected-r1');
+      await user().press(screen.getByTestId('photos-continue'));
+      expect(screen.getByText('Ajoutez au moins une photo pour continuer.')).toBeOnTheScreen();
+      expect(router.push).not.toHaveBeenCalled();
+    });
+
+    it('« Retirer » supprime la photo refusée sans confirmation (DELETE /media/{id}), puis recharge la liste', async () => {
+      let meCalls = 0;
+      const fake = installFakeApi({
+        'GET /me': () => {
+          meCalls += 1;
+          return [200, meCalls === 1 ? withRejected(media('p1', 0, 'approved')) : twoPhotos()];
+        },
+        'DELETE /media/r1': emptyBody(),
+      });
+      await renderApp(<PhotosScreen />);
+      await user().press(await screen.findByTestId('photo-rejected-remove-r1'));
+      await waitFor(() => expect(fake.called('DELETE /media/r1')).toHaveLength(1));
+      await waitFor(() => expect(screen.queryByTestId('photo-rejected-r1')).toBeNull());
+    });
+
+    it('les six emplacements restent utilisables : une photo refusée ne compte pas', async () => {
+      const six = ['a', 'b', 'c', 'd', 'e'].map((id, index) => media(id, index, 'approved'));
+      installFakeApi({ 'GET /me': [200, withRejected(...six)] });
+      await renderApp(<PhotosScreen />);
+      await screen.findByTestId('photo-rejected-r1');
+      expect(screen.getByTestId('photos-count')).toHaveTextContent('5 sur 6 photos');
+      expect(screen.getByTestId('photos-add')).not.toBeDisabled();
+    });
+  });
+
   it('ajout : picker, upload présigné, puis rechargement de la grille', async () => {
     pick.mockResolvedValue({ kind: 'picked', image: { uri: 'file:///n.jpg', mimeType: 'image/jpeg', fileSize: 10 } });
     let meCalls = 0;
