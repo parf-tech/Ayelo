@@ -65,6 +65,11 @@ jobs:
       - name: Essai réel de l'image transcode (vrai ffmpeg, mêmes restrictions que la production)
         run: bash infra/scripts/tests/transcode_image_test.sh ayelo-transcode:ci
 
+      # Restauration à un instant donné avec le vrai PostgreSQL épinglé du compose (archivage, sauvegarde de base, reprise) : docs/runbooks/archivage-wal.md.
+      # Essayé une fois sur le serveur le 2027-01-01 (tout conforme) ; première exécution en CI.
+      - name: Essai de restauration à un instant donné (archivage WAL, vrai PostgreSQL)
+        run: bash infra/scripts/tests/pitr_e2e_test.sh
+
       - name: docker compose config (variables factices)
         env:
           REDIS_PASSWORD: ci-factice
