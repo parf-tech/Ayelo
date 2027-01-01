@@ -39,3 +39,7 @@ pest()->extend(TestCase::class)
         }
     })
     ->in('Feature');
+
+// Concurrence réelle : volontairement SANS RefreshDatabase (une transaction de test cacherait tout aux processus enfants).
+// Ces essais créent et suppriment leur propre base ; voir tests/Concurrency/ConcurrencyTest.php.
+pest()->extend(TestCase::class)->in('Concurrency');

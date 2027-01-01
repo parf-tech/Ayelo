@@ -35,13 +35,31 @@ Règle absolue : **aucun travail n'est déclaré terminé sans preuve vérifiabl
 | --- | --- |
 | Autorisation | A ne lit pas la conversation de B ; un modérateur n'a pas les droits admin ; un utilisateur bloqué ne peut pas écrire |
 | Idempotence | message renvoyé ; webhook rejoué ; cadeau en double |
-| Concurrence | deux likes simultanés = un seul match ; deux dépenses du dernier crédit |
+| Concurrence | deux likes simultanés = un seul match ; deux dépenses du dernier crédit. **Essais réels** (un processus PHP et une connexion PostgreSQL par requête) : `backend/tests/Concurrency/`, suite `Concurrency` de `phpunit.xml`, voir « Concurrence réelle » ci-dessous |
 | Limites | 429 après les essais de connexion ; quota de likes |
 | Âge | inscription à 17 ans refusée ; date de naissance non modifiable |
 | Médias | média non approuvé invisible ; type MIME falsifié refusé |
 | Suppression | données effacées après 30 jours, profil masqué immédiatement |
 | Paiements | remboursement reprend les crédits ; solde jamais négatif |
 | Audit | action d'administration écrite dans `audit_logs` ; modification refusée |
+
+## Concurrence réelle
+
+Les tests de `tests/Feature` tournent dans UNE transaction sur UNE connexion : aucun verrou, aucun index unique ne peut s'y chevaucher. La suite `Concurrency` (`backend/tests/Concurrency/`) joue chaque requête dans son **propre processus PHP**, sur sa propre connexion, dans une base `<base>_concurrence` créée puis supprimée par le fichier d'essai (il faut le droit de créer une base : vrai pour l'utilisateur `postgres` de la CI et du poste). Les processus démarrent, s'annoncent, puis partent au même signal (un fichier), et chaque scénario est répété 12 fois.
+
+Une pause de 150 ms est posée dans la base d'essai, juste après l'insertion d'un swipe ou d'une conversation : sans elle, deux processus lancés ensemble se chevauchent trop peu pour qu'un verrou manquant se voie (constaté par mutation : verrou retiré, test vert). Avec elle, **retirer le verrou consultatif de `SwipeService` ou le verrou de ligne de `ConversationController::store` fait échouer les tests** (mutations rejouées le 2027-01-01).
+
+| scénario | ce qui est vérifié |
+| --- | --- |
+| likes réciproques simultanés | un match, une conversation liée, un seul signal `MatchCreated`, un seul des deux annonce le match |
+| même like envoyé deux fois | un swipe, une seule unité de quota |
+| A et B s'ouvrent l'un l'autre au même instant | une conversation, un seul crédit dépensé, 201 puis 200, jamais d'erreur |
+| un crédit, deux ouvertures | une ouverture, un 402, solde à zéro |
+| plafond de 10 ouvertures par jour | exactement les ouvertures restantes passent, les autres sont refusées en 429 |
+
+Lancer : `cd backend && vendor/bin/pest --testsuite=Concurrency` (environ 1 minute 20, 24 processus PHP à la fois). `vendor/bin/pest` sans option la lance aussi. Un échec affiche les réponses des deux requêtes du tour (mettre `APP_DEBUG=true` dans l'environnement pour voir l'exception du serveur).
+
+**Première exécution (2027-01-01) : défaut trouvé et corrigé.** Deux personnes qui s'ouvraient une conversation au même instant se bloquaient mutuellement : `lockForUpdate()` sur la ligne `users` de chacune (`for update`) entrait en conflit avec le verrou `for key share` que l'insertion de la conversation prend sur les deux lignes (clés étrangères). PostgreSQL rendait l'erreur 40P01 (interblocage), donc un 500 pour l'un des deux. Le verrou est maintenant `for no key update`.
 
 ## Données de test
 

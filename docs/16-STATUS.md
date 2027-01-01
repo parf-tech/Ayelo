@@ -64,7 +64,7 @@ Date : 2026-11-06 (mise à jour le 2026-11-07, après les lots 6 à 9, le pentes
 - **Applications mobiles** : jamais lancées sur appareil ni émulateur.
 - **Docker Compose, Caddyfile et image PHP** : non testés (Docker absent du poste de développement). Durcissement de production relu et complété le 2026-11-07 (en-têtes dont CSP pour l'hôte d'administration, liste blanche d'IP échec fermé, Redis protégé par mot de passe, variables limitées pour Caddy, Reverb sans événements client) **par lecture seulement** : ni `docker compose config`, ni `caddy validate`, ni la CSP dans un navigateur n'ont été exécutés.
 - **Restauration PostgreSQL** : exercice réalisé le 2026-11-25, réussi avec réserves (base de production sans membre ; procès-verbal à signer) : `runbooks/restauration.md`, « Exercices réalisés ».
-- **Charge et concurrence réelle** : le verrou de match n'est testé que séquentiellement.
+- **Charge** : mesurée en local et sur le serveur d'essai (`reviews/charge-2026-11-26.md`, `reviews/profil-2026-11-27.md`). **Concurrence réelle** : faite le 2027-01-01 (`backend/tests/Concurrency/`, `13-TEST-STRATEGY.md` « Concurrence réelle ») ; elle a révélé puis fait corriger un interblocage à l'ouverture simultanée d'une conversation.
 
 ## Ce que l'équipe ne peut pas faire seule (dépend du propriétaire ou d'un tiers)
 

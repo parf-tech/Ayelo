@@ -5,4 +5,4 @@
 - Événement : `MatchCreated` diffusé sur `private-user.{id}` après validation de la transaction
 - Schéma : `swipes`, `matches` (ordre canonique `user_a < user_b`), `daily_counters`, `blocks`
 - Décisions : tri par date de création du profil (pas de classement de compatibilité en V1) ; curseur `created_at|id`.
-- Risques : la concurrence réelle (deux transactions simultanées) n'est pas testée, seulement la séquence ; à couvrir par un test de charge (011).
+- Risques : la concurrence réelle (deux transactions simultanées) est testée depuis le 2027-01-01 (`backend/tests/Concurrency/`).
